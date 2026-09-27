@@ -1,0 +1,10 @@
+{
+  "setup_commands": [
+    "(command -v mamba >/dev/null 2>&1 && mamba create -p ./env python=3.11 pip -y) || (command -v conda >/dev/null 2>&1 && conda create -p ./env python=3.11 pip -y) || (echo \"Warning: Neither mamba nor conda found, creating venv instead\" && python3 -m venv ./env)",
+    "./env/bin/pip install -r repo/paperscraper/requirements.txt",
+    "./env/bin/pip install loguru click pandas numpy tqdm",
+    "./env/bin/pip install \"setuptools<70\" importlib-metadata",
+    "./env/bin/pip install -e repo/paperscraper/",
+    "./env/bin/pip install --force-reinstall --no-cache-dir fastmcp"
+  ]
+}

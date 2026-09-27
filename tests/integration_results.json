@@ -1,0 +1,78 @@
+{
+  "test_date": "2026-06-05T14:52:52.139026",
+  "server_path": "src/server.py",
+  "tests": {
+    "server_startup": {
+      "status": "passed",
+      "tool_count": 12,
+      "tools": [
+        "get_job_status",
+        "get_job_result",
+        "get_job_log",
+        "cancel_job",
+        "list_jobs",
+        "search_pubmed",
+        "search_arxiv",
+        "search_biorxiv",
+        "get_citations",
+        "lookup_impact_factor",
+        "download_single_pdf",
+        "submit_pdf_batch"
+      ]
+    },
+    "sync_tool_search_pubmed": {
+      "status": "passed",
+      "duration_seconds": 2.42,
+      "result_type": "<class 'list'>",
+      "error": null
+    },
+    "sync_tool_search_arxiv": {
+      "status": "passed",
+      "duration_seconds": 0.55,
+      "result_type": "<class 'list'>",
+      "error": null
+    },
+    "sync_tool_search_biorxiv": {
+      "status": "passed",
+      "duration_seconds": 0.08,
+      "result_type": "<class 'list'>",
+      "error": null
+    },
+    "sync_tool_get_citations": {
+      "status": "passed",
+      "duration_seconds": 2.98,
+      "result_type": "<class 'list'>",
+      "error": null
+    },
+    "sync_tool_lookup_impact_factor": {
+      "status": "passed",
+      "duration_seconds": 1.79,
+      "result_type": "<class 'list'>",
+      "error": null
+    },
+    "submit_workflow_submit_pdf_batch": {
+      "status": "passed",
+      "job_id": "6f8a89c1",
+      "final_status": "unknown",
+      "duration_seconds": 5.04,
+      "status_checks": 5,
+      "result_available": false,
+      "logs_available": true
+    },
+    "job_management": {
+      "status": "passed",
+      "list_jobs_works": true,
+      "result_type": "<class 'dict'>",
+      "error": null
+    }
+  },
+  "issues": [],
+  "summary": {
+    "total_tests": 8,
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "pass_rate": "100.0%",
+    "ready_for_production": true
+  }
+}

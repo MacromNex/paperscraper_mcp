@@ -1,0 +1,35 @@
+{
+  "_description": "Configuration for arXiv preprint search",
+  "_source": "Extracted from examples/use_case_2_arxiv_search.py",
+
+  "search": {
+    "max_papers": 50,
+    "backend": "api",
+    "sort_by": "relevance"
+  },
+
+  "categories": {
+    "computer_science": "cs.AI",
+    "quantitative_biology": "q-bio",
+    "statistics": "stat.ML",
+    "physics": "physics.bio-ph",
+    "mathematics": "math.ST"
+  },
+
+  "output": {
+    "format": "jsonl"
+  },
+
+  "sample_keywords": {
+    "ml_biology": [
+      ["machine learning", "deep learning", "artificial intelligence"],
+      ["biology", "bioinformatics", "computational biology"],
+      ["protein", "gene", "genomics", "proteomics"]
+    ],
+    "general_ml": [
+      ["machine learning", "deep learning"],
+      ["neural network", "transformer", "attention"],
+      ["computer vision", "natural language processing", "reinforcement learning"]
+    ]
+  }
+}

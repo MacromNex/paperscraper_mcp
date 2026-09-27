@@ -1,0 +1,51 @@
+{
+  "_description": "Configuration for PDF and full-text download",
+  "_source": "Extracted from examples/use_case_5_pdf_download.py",
+
+  "download": {
+    "rate_limit_delay": 2.0,
+    "save_metadata": true,
+    "retry_attempts": 3
+  },
+
+  "output": {
+    "format": "pdf",
+    "include_xml": true,
+    "include_metadata": true
+  },
+
+  "api_keys_template": {
+    "wiley_tdm": "WILEY_TDM_API_TOKEN",
+    "elsevier_tdm": "ELSEVIER_TDM_API_KEY",
+    "aws_access_key": "AWS_ACCESS_KEY_ID",
+    "aws_secret": "AWS_SECRET_ACCESS_KEY"
+  },
+
+  "sample_dois": [
+    {
+      "doi": "10.48550/arXiv.2207.03928",
+      "filename": "gt4sd_paper",
+      "source": "arXiv"
+    },
+    {
+      "doi": "10.1038/s42256-023-00639-z",
+      "filename": "regression_transformer",
+      "source": "Nature Machine Intelligence"
+    },
+    {
+      "doi": "10.26434/chemrxiv-2021-np7xj-v4",
+      "filename": "kinases_paper",
+      "source": "ChemRxiv"
+    },
+    {
+      "doi": "10.1101/798496",
+      "filename": "biorxiv_example",
+      "source": "bioRxiv"
+    },
+    {
+      "doi": "10.7554/eLife.100173",
+      "filename": "elife_example",
+      "source": "eLife"
+    }
+  ]
+}

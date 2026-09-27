@@ -1,0 +1,37 @@
+{
+  "_description": "Configuration for bioRxiv/medRxiv/chemRxiv search",
+  "_source": "Extracted from examples/use_case_3_biorxiv_search.py",
+
+  "servers": {
+    "biorxiv": "Biological sciences preprints",
+    "medrxiv": "Medical sciences preprints",
+    "chemrxiv": "Chemical sciences preprints"
+  },
+
+  "search": {
+    "default_server": "biorxiv",
+    "download_dumps_if_missing": true
+  },
+
+  "output": {
+    "format": "jsonl"
+  },
+
+  "sample_keywords": {
+    "biorxiv": [
+      ["CRISPR", "gene editing", "genome editing"],
+      ["protein", "structure", "folding"],
+      ["machine learning", "artificial intelligence"]
+    ],
+    "medrxiv": [
+      ["COVID-19", "SARS-CoV-2", "pandemic"],
+      ["vaccine", "immunization", "vaccination"],
+      ["clinical trial", "treatment", "therapy"]
+    ],
+    "chemrxiv": [
+      ["drug discovery", "pharmaceutical", "medicinal chemistry"],
+      ["organic synthesis", "catalysis"],
+      ["computational chemistry", "molecular dynamics"]
+    ]
+  }
+}

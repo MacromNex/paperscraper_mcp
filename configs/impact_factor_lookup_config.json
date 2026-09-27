@@ -1,0 +1,39 @@
+{
+  "_description": "Configuration for journal impact factor lookup",
+  "_source": "Extracted from examples/use_case_6_impact_factor.py",
+
+  "search": {
+    "threshold": 80,
+    "sort_by": "impact",
+    "return_all": false
+  },
+
+  "filtering": {
+    "min_impact": null,
+    "max_impact": null,
+    "top_n_results": 10
+  },
+
+  "output": {
+    "format": "json",
+    "display_format": "table"
+  },
+
+  "sample_journals": [
+    "Nature",
+    "Science",
+    "Cell",
+    "Nature Communications",
+    "PLOS ONE",
+    "Journal of Machine Learning Research",
+    "Neural Networks",
+    "Bioinformatics",
+    "Nature Biotechnology",
+    "The Lancet",
+    "New England Journal of Medicine",
+    "Nature Medicine",
+    "Proceedings of the National Academy of Sciences",
+    "Nature Methods",
+    "Nature Genetics"
+  ]
+}

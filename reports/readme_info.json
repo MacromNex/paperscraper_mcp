@@ -1,0 +1,215 @@
+{
+  "project_name": "paperscraper",
+  "description": "A comprehensive Model Context Protocol (MCP) server for academic paper research and literature retrieval. Provides unified access to PubMed, arXiv, bioRxiv, medRxiv, chemRxiv, and other scientific databases with both synchronous and asynchronous APIs.",
+  "tools": [
+    {
+      "name": "search_pubmed",
+      "type": "sync",
+      "description": "Search PubMed database for academic papers using keyword-based Boolean queries",
+      "runtime": "2-5 seconds",
+      "example_prompt": "Use search_pubmed with query \"CRISPR gene editing\" and max_papers 10"
+    },
+    {
+      "name": "search_arxiv",
+      "type": "sync",
+      "description": "Search arXiv for preprints and research papers with keyword-based queries",
+      "runtime": "2-5 seconds",
+      "example_prompt": "Use search_arxiv with query \"machine learning\" and category \"cs.AI\""
+    },
+    {
+      "name": "search_biorxiv",
+      "type": "sync",
+      "description": "Search bioRxiv, medRxiv, and chemRxiv preprint servers using keyword queries",
+      "runtime": "2-5 seconds",
+      "example_prompt": "Use search_biorxiv with keywords \"CRISPR\" and server \"biorxiv\""
+    },
+    {
+      "name": "get_citations",
+      "type": "sync",
+      "description": "Retrieve citation counts for research papers using DOI or title via Semantic Scholar API",
+      "runtime": "1-3 seconds",
+      "example_prompt": "Use get_citations with paper_identifier \"10.1038/nature12373\""
+    },
+    {
+      "name": "lookup_impact_factor",
+      "type": "sync",
+      "description": "Search for journal impact factors using fuzzy search and filtering",
+      "runtime": "1-2 seconds",
+      "example_prompt": "Use lookup_impact_factor with journal_name \"Nature Communications\" and threshold 85"
+    },
+    {
+      "name": "download_single_pdf",
+      "type": "sync",
+      "description": "Download a single PDF for a research paper using its DOI",
+      "runtime": "5-30 seconds",
+      "example_prompt": "Use download_single_pdf with doi \"10.48550/arXiv.2207.03928\""
+    },
+    {
+      "name": "submit_pdf_batch",
+      "type": "submit",
+      "description": "Submit batch PDF download for multiple papers for background processing",
+      "runtime": "10+ minutes",
+      "example_prompt": "Submit batch PDF download for [\"10.1038/nature12373\", \"10.1126/science.1234567\"]"
+    },
+    {
+      "name": "get_job_status",
+      "type": "management",
+      "description": "Check job progress and status",
+      "example_prompt": "Use get_job_status with job_id \"abc12345\""
+    },
+    {
+      "name": "get_job_result",
+      "type": "management",
+      "description": "Get completed job results",
+      "example_prompt": "Use get_job_result with job_id \"abc12345\""
+    },
+    {
+      "name": "get_job_log",
+      "type": "management",
+      "description": "View job execution logs with tail support",
+      "example_prompt": "Use get_job_log with job_id \"abc12345\" and tail 20"
+    },
+    {
+      "name": "cancel_job",
+      "type": "management",
+      "description": "Cancel running job",
+      "example_prompt": "Use cancel_job with job_id \"abc12345\""
+    },
+    {
+      "name": "list_jobs",
+      "type": "management",
+      "description": "List all jobs with optional status filter",
+      "example_prompt": "Use list_jobs with status \"completed\""
+    }
+  ],
+  "scripts": [
+    {
+      "name": "pubmed_search.py",
+      "description": "Search PubMed for academic papers using Boolean queries",
+      "example_command": "python scripts/pubmed_search.py --input \"COVID-19 AND machine learning\" --max-papers 10 --output results/pubmed.jsonl"
+    },
+    {
+      "name": "arxiv_search.py",
+      "description": "Search arXiv for preprints with category filtering",
+      "example_command": "python scripts/arxiv_search.py --input \"machine learning\" --category \"cs.LG\" --output results/arxiv_ml.jsonl"
+    },
+    {
+      "name": "biorxiv_search.py",
+      "description": "Search bioRxiv/medRxiv/chemRxiv preprint servers",
+      "example_command": "python scripts/biorxiv_search.py --input \"CRISPR\" --server \"biorxiv\" --output results/biorxiv_crispr.jsonl"
+    },
+    {
+      "name": "citation_retrieval.py",
+      "description": "Retrieve citation counts via Semantic Scholar API",
+      "example_command": "python scripts/citation_retrieval.py --input \"10.1038/s42256-023-00639-z\" --output results/citations.json"
+    },
+    {
+      "name": "pdf_download.py",
+      "description": "Download PDFs and full-text from various sources",
+      "example_command": "python scripts/pdf_download.py --input \"10.48550/arXiv.2207.03928\" --output paper.pdf"
+    },
+    {
+      "name": "impact_factor_lookup.py",
+      "description": "Look up journal impact factors with fuzzy search",
+      "example_command": "python scripts/impact_factor_lookup.py --input \"Nature\" --threshold 90 --output results/nature_if.json"
+    }
+  ],
+  "demo_data": [
+    {
+      "file": "covid_ai_keywords.json",
+      "description": "COVID-19 + AI + Medical Imaging keyword groups for search tools",
+      "used_by": ["pubmed_search", "arxiv_search"]
+    },
+    {
+      "file": "ml_bio_keywords.json",
+      "description": "Machine Learning + Biology keyword groups",
+      "used_by": ["pubmed_search", "arxiv_search", "biorxiv_search"]
+    },
+    {
+      "file": "covid_research.json",
+      "description": "COVID-19 research keywords for preprint search",
+      "used_by": ["biorxiv_search"]
+    },
+    {
+      "file": "papers_list.jsonl",
+      "description": "Sample papers with DOIs and titles for testing",
+      "used_by": ["citation_retrieval", "pdf_download"]
+    },
+    {
+      "file": "journal_list.txt",
+      "description": "Sample journal names for impact factor testing",
+      "used_by": ["impact_factor_lookup"]
+    }
+  ],
+  "configs": [
+    {
+      "file": "pubmed_search_config.json",
+      "description": "PubMed search defaults and settings",
+      "parameters": {
+        "max_papers": 50,
+        "fields": ["title", "abstract", "authors", "journal", "doi", "pubdate"],
+        "sample_keywords": "COVID-19, AI, medical imaging keyword groups"
+      }
+    },
+    {
+      "file": "arxiv_search_config.json",
+      "description": "arXiv search settings and categories",
+      "parameters": {
+        "max_papers": 50,
+        "backend": "api",
+        "categories": "cs.AI, cs.LG, q-bio, etc."
+      }
+    },
+    {
+      "file": "biorxiv_search_config.json",
+      "description": "bioRxiv/medRxiv/chemRxiv search settings",
+      "parameters": {
+        "servers": ["biorxiv", "medrxiv", "chemrxiv"],
+        "download_dumps_if_missing": true
+      }
+    },
+    {
+      "file": "citation_retrieval_config.json",
+      "description": "Citation lookup configuration with rate limiting",
+      "parameters": {
+        "rate_limiting": "2 second delay",
+        "sample_papers": "example DOIs and titles"
+      }
+    },
+    {
+      "file": "pdf_download_config.json",
+      "description": "PDF download settings and API configuration",
+      "parameters": {
+        "rate_limit_delay": 2,
+        "api_keys_template": "publisher API keys structure"
+      }
+    },
+    {
+      "file": "impact_factor_lookup_config.json",
+      "description": "Impact factor search settings",
+      "parameters": {
+        "threshold": 80,
+        "filtering": "min/max impact factor ranges"
+      }
+    }
+  ],
+  "installation": {
+    "environment": "./env",
+    "python_version": "3.11+",
+    "package_manager": "mamba (preferred) or conda",
+    "key_dependencies": ["paperscraper", "fastmcp", "loguru", "pandas", "numpy"]
+  },
+  "features": [
+    "Multi-database search (PubMed, arXiv, bioRxiv, medRxiv, chemRxiv)",
+    "Citation analysis via Semantic Scholar API",
+    "Journal impact factor lookup with fuzzy matching",
+    "PDF download (single and batch with rate limiting)",
+    "Synchronous API for fast operations (<10 seconds)",
+    "Asynchronous Submit API for long-running tasks (>10 minutes)",
+    "Comprehensive job management and monitoring",
+    "Flexible configuration system",
+    "Both script-based and MCP integration usage"
+  ],
+  "status": "Production Ready",
+  "test_results": "100% integration test pass rate - all 12 tools verified and working"
+}

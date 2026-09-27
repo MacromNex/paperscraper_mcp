@@ -1,0 +1,20 @@
+{
+  "_description": "Configuration for PubMed literature search",
+  "_source": "Extracted from examples/use_case_1_pubmed_search.py",
+
+  "search": {
+    "max_papers": 50,
+    "fields": ["title", "abstract", "authors", "journal", "doi", "pubdate"]
+  },
+
+  "output": {
+    "format": "jsonl",
+    "include_metadata": true
+  },
+
+  "sample_keywords": [
+    ["COVID-19", "SARS-CoV-2", "coronavirus"],
+    ["artificial intelligence", "machine learning", "deep learning"],
+    ["medical imaging", "radiology", "CT scan", "X-ray"]
+  ]
+}
