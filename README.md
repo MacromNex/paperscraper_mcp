@@ -671,7 +671,7 @@ python tests/real_world_scenarios.py
 
 ```bash
 # Run MCP server in dev mode
-fastmcp dev src/server.py
+fastmcp dev inspector src/server.py
 
 # Test with inspector
 fastmcp inspect src/server.py

@@ -23,3 +23,8 @@ def test_readme_points_to_the_real_upstream_repository():
 
 def test_readme_does_not_require_the_historical_environment_report():
     assert "strictly follow the information in `reports/step3_environment.md`" not in README
+
+
+def test_readme_uses_valid_fastmcp_dev_command():
+    assert "fastmcp dev inspector src/server.py" in README
+    assert "fastmcp dev src/server.py" not in README
