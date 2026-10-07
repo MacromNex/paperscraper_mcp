@@ -369,9 +369,16 @@ def main():
             input_data = dois
             logging.info(f"Loaded {len(dois)} DOIs from {args.input}")
         else:
-            # Treat as DOI string
-            input_data = args.input
-            logging.info(f"Using DOI: {args.input}")
+            # Support both a single DOI and the comma-separated form used by
+            # the MCP submit_pdf_batch tool.
+            input_data = [
+                doi.strip() for doi in args.input.split(',') if doi.strip()
+            ]
+            if len(input_data) == 1:
+                input_data = input_data[0]
+                logging.info(f"Using DOI: {input_data}")
+            else:
+                logging.info(f"Using DOI batch: {len(input_data)} entries")
     elif args.doi:
         input_data = args.doi
         logging.info(f"Using DOI: {args.doi}")

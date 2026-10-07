@@ -10,9 +10,11 @@ from unittest.mock import patch
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
+sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from jobs.manager import JobManager  # noqa: E402
 import server  # noqa: E402
+import pdf_download  # noqa: E402
 
 
 def test_job_manager_uses_server_interpreter_and_result_file(tmp_path):
@@ -86,3 +88,35 @@ def test_pdf_download_cli_exposes_batch_and_result_arguments():
     assert result.returncode == 0
     assert "--output-dir" in result.stdout
     assert "--result-file" in result.stdout
+
+
+def test_pdf_download_cli_accepts_comma_separated_doi_list(tmp_path):
+    result_payload = {
+        "result": [],
+        "output_file": str(tmp_path),
+        "metadata": {},
+        "summary": {
+            "status": "success",
+            "total_papers": 2,
+            "successful": 0,
+            "failed": 0,
+            "no_content": 0,
+            "pdf_count": 0,
+            "xml_count": 0,
+        },
+    }
+    argv = [
+        "pdf_download.py",
+        "--input",
+        "10.1/one,10.2/two",
+        "--output-dir",
+        str(tmp_path),
+    ]
+
+    with patch.object(sys, "argv", argv), patch.object(
+        pdf_download, "run_pdf_download", return_value=result_payload
+    ) as mocked:
+        exit_code = pdf_download.main()
+
+    assert exit_code == 0
+    assert mocked.call_args.kwargs["input_data"] == ["10.1/one", "10.2/two"]
