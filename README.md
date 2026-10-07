@@ -63,7 +63,12 @@ Please strictly follow the information in `reports/step3_environment.md` to obta
 
 ```bash
 # Navigate to the MCP directory
-cd /mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/paperscraper_mcp
+cd "$(git rev-parse --show-toplevel)"
+
+# Clone the pinned upstream paperscraper source (repo/ is gitignored)
+mkdir -p repo
+git clone --branch v0.3.3 --depth 1 \
+  https://github.com/jannisborn/paperscraper.git repo/paperscraper
 
 # Create conda environment (use mamba if available)
 mamba create -p ./env python=3.11 pip -y
@@ -74,13 +79,9 @@ mamba activate ./env
 # or: conda activate ./env
 
 # Install Dependencies
-pip install -r repo/paperscraper/requirements.txt
-pip install loguru click pandas numpy tqdm
-pip install "setuptools<70" importlib-metadata
-pip install -e repo/paperscraper/
+./env/bin/pip install -r requirements.txt
 
-# Install MCP dependencies
-pip install --force-reinstall --no-cache-dir fastmcp
+# FastMCP is pinned to 3.4.0 for the verified CLI and tool APIs.
 ```
 
 ---
@@ -262,8 +263,8 @@ Add to `~/.claude/settings.json`:
 {
   "mcpServers": {
     "paperscraper": {
-      "command": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/paperscraper_mcp/env/bin/python",
-      "args": ["/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/paperscraper_mcp/src/server.py"]
+      "command": "/path/to/paperscraper_mcp/env/bin/python",
+      "args": ["/path/to/paperscraper_mcp/src/server.py"]
     }
   }
 }
@@ -351,8 +352,8 @@ Add to `~/.gemini/settings.json`:
 {
   "mcpServers": {
     "paperscraper": {
-      "command": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/paperscraper_mcp/env/bin/python",
-      "args": ["/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/paperscraper_mcp/src/server.py"]
+      "command": "/path/to/paperscraper_mcp/env/bin/python",
+      "args": ["/path/to/paperscraper_mcp/src/server.py"]
     }
   }
 }
@@ -561,9 +562,7 @@ The `configs/` directory contains configuration templates:
 ```bash
 # Recreate environment
 mamba create -p ./env python=3.11 -y
-mamba activate ./env
-pip install -r repo/paperscraper/requirements.txt
-pip install --force-reinstall --no-cache-dir fastmcp
+./env/bin/pip install -r requirements.txt
 ```
 
 **Problem:** Import errors
@@ -696,4 +695,4 @@ MIT License - see original paperscraper repository for details
 
 ## Credits
 
-Based on [paperscraper](https://github.com/blackadad/paperscraper) by blackadad
+Based on [paperscraper](https://github.com/jannisborn/paperscraper) by Jannis Born and Matteo Manica

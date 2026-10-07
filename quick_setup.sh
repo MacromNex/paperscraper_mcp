@@ -11,41 +11,33 @@ echo "=========================================="
 # Change to script directory
 cd "$(dirname "$0")"
 
-echo ""
-echo "[Step 1/6] Running setup command..."
-echo "Command: (command -v mamba >/dev/null 2>&1 && mamba create -p ./env python=3.11 pip -y) |..."
-
-(command -v mamba >/dev/null 2>&1 && mamba create -p ./env python=3.11 pip -y) || (command -v conda >/dev/null 2>&1 && conda create -p ./env python=3.11 pip -y) || (echo "Warning: Neither mamba nor conda found, creating venv instead" && python3 -m venv ./env)
+UPSTREAM_REPO="https://github.com/jannisborn/paperscraper.git"
+UPSTREAM_TAG="v0.3.3"
+UPSTREAM_COMMIT="e0046286b90f78243b82e7a28bcfc164c254274a"
 
 echo ""
-echo "[Step 2/6] Running setup command..."
-echo "Command: ./env/bin/pip install -r repo/paperscraper/requirements.txt"
+echo "[Step 1/3] Preparing pinned upstream source..."
+if [ ! -d repo/paperscraper/.git ]; then
+  mkdir -p repo
+  git clone --branch "$UPSTREAM_TAG" --depth 1 "$UPSTREAM_REPO" repo/paperscraper
+fi
 
-./env/bin/pip install -r repo/paperscraper/requirements.txt
-
-echo ""
-echo "[Step 3/6] Running setup command..."
-echo "Command: ./env/bin/pip install loguru click pandas numpy tqdm"
-
-./env/bin/pip install loguru click pandas numpy tqdm
-
-echo ""
-echo "[Step 4/6] Running setup command..."
-echo "Command: ./env/bin/pip install "setuptools<70" importlib-metadata"
-
-./env/bin/pip install "setuptools<70" importlib-metadata
+actual_commit="$(git -C repo/paperscraper rev-parse HEAD)"
+if [ "$actual_commit" != "$UPSTREAM_COMMIT" ]; then
+  echo "Error: repo/paperscraper is at $actual_commit, expected $UPSTREAM_COMMIT" >&2
+  echo "Remove or update the ignored checkout, then rerun this script." >&2
+  exit 1
+fi
 
 echo ""
-echo "[Step 5/6] Running setup command..."
-echo "Command: ./env/bin/pip install -e repo/paperscraper/"
-
-./env/bin/pip install -e repo/paperscraper/
+echo "[Step 2/3] Preparing Python 3.11 environment..."
+if [ ! -x ./env/bin/python ]; then
+  (command -v mamba >/dev/null 2>&1 && mamba create -p ./env python=3.11 pip -y) || (command -v conda >/dev/null 2>&1 && conda create -p ./env python=3.11 pip -y) || (echo "Warning: Neither mamba nor conda found, creating venv instead" && python3 -m venv ./env)
+fi
 
 echo ""
-echo "[Step 6/6] Running setup command..."
-echo "Command: ./env/bin/pip install --force-reinstall --no-cache-dir fastmcp"
-
-./env/bin/pip install --force-reinstall --no-cache-dir fastmcp
+echo "[Step 3/3] Installing locked dependencies..."
+./env/bin/pip install -r requirements.txt
 
 echo ""
 echo "=========================================="
@@ -53,5 +45,5 @@ echo "paperscraper_mcp setup complete!"
 echo "=========================================="
 echo ""
 echo "To use this MCP with Claude Code:"
-echo "  nmcp install paperscraper_mcp"
+echo "  fastmcp install src/server.py --name paperscraper"
 echo ""
