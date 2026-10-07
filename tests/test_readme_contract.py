@@ -33,3 +33,11 @@ def test_readme_uses_valid_fastmcp_dev_command():
 def test_readme_pubmed_config_example_uses_date_field():
     assert '"pubdate"' not in README
     assert '"date"' in README
+
+
+def test_readme_pdf_examples_use_verified_open_access_fixture():
+    assert "10.1371/journal.pone.0000308" in README
+    assert "examples/data/open_access_papers.jsonl" in README
+    fixture = PROJECT_ROOT / "examples" / "data" / "open_access_papers.jsonl"
+    assert fixture.exists()
+    assert len(fixture.read_text().splitlines()) == 2

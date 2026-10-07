@@ -202,14 +202,14 @@ python scripts/citation_retrieval.py \
 ```bash
 # Download single PDF
 python scripts/pdf_download.py \
-  --input "10.48550/arXiv.2207.03928" \
-  --output downloaded_papers/paper.pdf
+  --input "10.1371/journal.pone.0000308" \
+  --output downloaded_papers/plos_example.pdf
 
-# Batch download with API keys
+# Batch download from the verified open-access fixture
 python scripts/pdf_download.py \
-  --input examples/data/papers_list.jsonl \
+  --input examples/data/open_access_papers.jsonl \
   --output-dir downloaded_papers/ \
-  --api-keys configs/api_keys.json
+  --max-papers 2
 ```
 
 **Parameters:**
@@ -488,7 +488,7 @@ done
 **Using MCP (in Claude Code):**
 ```
 Submit batch processing for these DOIs:
-["10.1038/nature12373", "10.1126/science.1234567", "10.1056/NEJMoa2117128"]
+["10.1371/journal.pone.0000308", "10.1371/journal.pone.0280000"]
 
 1. Use submit_pdf_batch to download all PDFs
 2. Monitor progress with get_job_status 
@@ -512,6 +512,7 @@ The `examples/data/` directory contains sample data for testing:
 | `ml_bio_keywords.json` | Machine Learning + Biology keywords | All search tools |
 | `covid_research.json` | COVID-19 research keywords | bioRxiv search |
 | `papers_list.jsonl` | Sample papers with DOIs and titles | Citation retrieval, PDF download |
+| `open_access_papers.jsonl` | Verified open-access DOIs used by the PDF examples | PDF download |
 | `journal_list.txt` | Sample journal names | Impact factor lookup |
 
 ---
