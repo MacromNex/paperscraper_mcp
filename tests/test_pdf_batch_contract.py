@@ -120,3 +120,37 @@ def test_pdf_download_cli_accepts_comma_separated_doi_list(tmp_path):
 
     assert exit_code == 0
     assert mocked.call_args.kwargs["input_data"] == ["10.1/one", "10.2/two"]
+
+
+def test_pdf_download_output_dir_wraps_single_doi_as_batch(tmp_path):
+    payload = {
+        "result": [],
+        "output_file": str(tmp_path),
+        "metadata": {},
+        "summary": {
+            "status": "success",
+            "total_papers": 1,
+            "successful": 1,
+            "failed": 0,
+            "no_content": 0,
+            "pdf_count": 1,
+            "xml_count": 0,
+        },
+    }
+    argv = [
+        "pdf_download.py",
+        "--input",
+        "10.1371/journal.pone.0000308",
+        "--output-dir",
+        str(tmp_path),
+    ]
+
+    with patch.object(sys, "argv", argv), patch.object(
+        pdf_download, "run_pdf_download", return_value=payload
+    ) as mocked:
+        exit_code = pdf_download.main()
+
+    assert exit_code == 0
+    assert mocked.call_args.kwargs["input_data"] == [
+        "10.1371/journal.pone.0000308"
+    ]

@@ -374,7 +374,7 @@ def main():
             input_data = [
                 doi.strip() for doi in args.input.split(',') if doi.strip()
             ]
-            if len(input_data) == 1:
+            if len(input_data) == 1 and not args.output_dir:
                 input_data = input_data[0]
                 logging.info(f"Using DOI: {input_data}")
             else:
@@ -382,6 +382,10 @@ def main():
     elif args.doi:
         input_data = args.doi
         logging.info(f"Using DOI: {args.doi}")
+
+    if args.output_dir and isinstance(input_data, str):
+        input_data = [input_data]
+        logging.info("Using DOI batch: 1 entry")
 
     # Override config with CLI args
     cli_config = {}
