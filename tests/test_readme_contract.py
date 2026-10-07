@@ -1,0 +1,21 @@
+"""Static checks for the documented installation workflow."""
+
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+README = (PROJECT_ROOT / "README.md").read_text()
+
+
+def test_readme_has_no_machine_specific_mount_paths():
+    assert "/mnt/data/" not in README
+
+
+def test_readme_uses_working_claude_code_install_command():
+    assert 'claude mcp add paperscraper -- "$(pwd)/env/bin/python" "$(pwd)/src/server.py"' in README
+    assert "fastmcp install src/server.py --name" not in README
+
+
+def test_readme_points_to_the_real_upstream_repository():
+    assert "https://github.com/jannisborn/paperscraper" in README
+    assert "github.com/blackadad/paperscraper" not in README

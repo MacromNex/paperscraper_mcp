@@ -243,24 +243,17 @@ python scripts/impact_factor_lookup.py \
 
 ## MCP Server Installation
 
-### Option 1: Using fastmcp (Recommended)
+### Option 1: Claude Code CLI (Recommended)
 
 ```bash
 # Install MCP server for Claude Code
-fastmcp install src/server.py --name paperscraper
-```
-
-### Option 2: Manual Installation for Claude Code
-
-```bash
-# Add MCP server to Claude Code
-claude mcp add paperscraper -- $(pwd)/env/bin/python $(pwd)/src/server.py
+claude mcp add paperscraper -- "$(pwd)/env/bin/python" "$(pwd)/src/server.py"
 
 # Verify installation
-claude mcp list
+claude mcp list | grep paperscraper
 ```
 
-### Option 3: Configure in settings.json
+### Option 2: Configure in settings.json
 
 Add to `~/.claude/settings.json`:
 
@@ -592,7 +585,7 @@ claude mcp list
 
 # Re-add if needed
 claude mcp remove paperscraper
-claude mcp add paperscraper -- $(pwd)/env/bin/python $(pwd)/src/server.py
+claude mcp add paperscraper -- "$(pwd)/env/bin/python" "$(pwd)/src/server.py"
 ```
 
 **Problem:** Tools not working
