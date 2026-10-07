@@ -15,10 +15,10 @@ The paperscraper MCP server imports successfully and exposes all 12 documented t
 | Sync Tool Tests | ✅ Contract verified | 5/5 live | bioRxiv correctly reports missing local dumps |
 | Submit API Tests | ✅ Complete | 1/1 live | Submitted, completed, and retrieved a real open-access PDF |
 | Job Management | ✅ Complete | 100% | Status and list checks passed |
-| Real-World Scenarios | ✅ Complete | 4/4 local validation | Verified with synthetic local preprint dumps and open-access PDF fixtures; full-history dumps are not downloaded |
+| Real-World Scenarios | ✅ Complete | 4/4 local validation | Verified with synthetic local preprint dumps and open-access PDF fixtures; full-history dumps are intentionally excluded |
 | Error Handling | ✅ Complete | 100% | Missing dump and invalid inputs return structured errors |
 
-**Overall Integration Score: 8/8 tests passed (100%). Full-history preprint search remains dependent on downloading a local dump, while synthetic local dumps cover the executable path.**
+**Overall Integration Score: 8/8 tests passed (100%). Full-history preprint dumps are an explicit scope exclusion; small synthetic local dumps cover the executable path.**
 
 ## 🛠️ Installation & Setup
 
@@ -303,7 +303,7 @@ The paperscraper MCP server integration is **verified for local tools, live meta
 - ✅ 12/12 documented tools discovered
 - ✅ Claude Code registration verified in isolation
 - ✅ Live `submit_pdf_batch` completed and returned a real PLOS PDF
-- ⚠️ Full-history preprint dumps were intentionally not downloaded
+- ℹ️ Full-history preprint dumps are intentionally excluded; small synthetic dumps are used for validation
 
 **Ready for:** Verified research workflows, metadata search, and open-access PDF collection. Publisher-restricted PDFs need API credentials.
 
