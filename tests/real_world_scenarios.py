@@ -34,6 +34,14 @@ class RealWorldTester:
             return result.content
         return result
 
+    @staticmethod
+    def payload_status(data):
+        """Return the business status from an MCP tool payload."""
+        if not isinstance(data, dict):
+            return "error"
+        summary = data.get("summary") or {}
+        return summary.get("status") or data.get("status", "unknown")
+
     async def scenario_covid_research(self):
         """Scenario: COVID-19 vaccine research workflow."""
         print("🦠 Scenario: COVID-19 Vaccine Research")
@@ -47,6 +55,9 @@ class RealWorldTester:
                 'max_papers': 5
             })
             pubmed_data = self.extract_result_data(pubmed_result)
+            if self.payload_status(pubmed_data) != "success" or not pubmed_data.get("result"):
+                print("   ❌ PubMed search returned no usable papers")
+                return False
             print(f"   Found {len(pubmed_data.get('result') or [])} papers")
 
             # Step 2: Compare with preprints
@@ -56,6 +67,10 @@ class RealWorldTester:
                 'max_papers': 5
             })
             biorxiv_data = self.extract_result_data(biorxiv_result)
+            if self.payload_status(biorxiv_data) != "success":
+                summary = biorxiv_data.get("summary") or {}
+                print(f"   ❌ bioRxiv search failed: {summary.get('error', 'unknown error')}")
+                return False
             print(f"   Found {len(biorxiv_data.get('result') or [])} preprints")
 
             # Step 3: Get citation data for a key paper
@@ -112,6 +127,13 @@ class RealWorldTester:
             })
             arxiv_data = self.extract_result_data(arxiv_result)
 
+            if self.payload_status(pubmed_data) != "success" or not pubmed_data.get("result"):
+                print("   ❌ PubMed search returned no usable papers")
+                return False
+            if self.payload_status(arxiv_data) != "success" or not arxiv_data.get("result"):
+                print("   ❌ arXiv search returned no usable papers")
+                return False
+
             print(f"   PubMed: {len(pubmed_data.get('result') or [])} papers")
             print(f"   arXiv: {len(arxiv_data.get('result') or [])} papers")
 
@@ -161,12 +183,15 @@ class RealWorldTester:
             })
             batch_data = self.extract_result_data(batch_result)
             job_id = batch_data.get('job_id')
+            if not job_id:
+                print("   ❌ Batch job was not submitted")
+                return False
 
             print(f"   Job submitted: {job_id}")
 
             # Step 2: Monitor job progress
             print("⏱️ Step 2: Monitoring job progress...")
-            max_checks = 5
+            max_checks = 15
             for i in range(max_checks):
                 await asyncio.sleep(1)
                 status_result = await mcp.call_tool('get_job_status', {'job_id': job_id})
@@ -177,6 +202,12 @@ class RealWorldTester:
                 if job_status in ['completed', 'failed', 'cancelled']:
                     break
 
+            if job_status != "completed":
+                if job_status in {"pending", "running"}:
+                    await mcp.call_tool("cancel_job", {"job_id": job_id})
+                print(f"   ❌ Batch job did not complete successfully: {job_status}")
+                return False
+
             # Step 3: Get job logs
             print("📋 Step 3: Retrieving job logs...")
             log_result = await mcp.call_tool('get_job_log', {
@@ -184,12 +215,18 @@ class RealWorldTester:
                 'tail': 10
             })
             log_data = self.extract_result_data(log_result)
+            if log_data.get("status") == "error":
+                print("   ❌ Job logs are unavailable")
+                return False
             print(f"   Retrieved {len(log_data.get('log_lines', []))} log lines")
 
             # Step 4: List all jobs
             print("📝 Step 4: Listing all jobs...")
             jobs_result = await mcp.call_tool('list_jobs', {})
             jobs_data = self.extract_result_data(jobs_result)
+            if jobs_data.get("status") == "error":
+                print("   ❌ Job listing failed")
+                return False
             print(f"   Total jobs: {jobs_data.get('total', 0)}")
 
             print("✅ Batch processing workflow completed successfully!")
@@ -221,13 +258,15 @@ class RealWorldTester:
             print("🧪 Test 2: Invalid DOI handling...")
             try:
                 result = await mcp.call_tool('get_citations', {
-                    'paper_identifier': 'invalid-doi-12345'
+                    'paper_identifier': '10.9999/does-not-exist'
                 })
                 data = self.extract_result_data(result)
-                if data.get('status') == 'error':
+                citations = data.get('result', {}).get('citations') if isinstance(data.get('result'), dict) else None
+                if data.get('status') == 'error' or citations == 0:
                     print("   ✅ Invalid DOI handled correctly")
                 else:
-                    print("   ⚠️ Invalid DOI processed")
+                    print("   ❌ Invalid DOI was reported as valid")
+                    return False
             except Exception:
                 print("   ✅ Invalid DOI rejected")
 
@@ -235,13 +274,14 @@ class RealWorldTester:
             print("🧪 Test 3: Non-existent journal handling...")
             result = await mcp.call_tool('lookup_impact_factor', {
                 'journal_name': 'NonExistentJournalXYZ123',
-                'threshold': 80
+                'threshold': 100
             })
             data = self.extract_result_data(result)
             if not data.get('result') or len(data.get('result', [])) == 0:
                 print("   ✅ Non-existent journal handled correctly")
             else:
-                print("   ⚠️ Found matches for non-existent journal")
+                print("   ❌ Found matches for non-existent journal")
+                return False
 
             # Test 4: Job with invalid DOI
             print("🧪 Test 4: Batch job with invalid DOI...")
@@ -253,11 +293,20 @@ class RealWorldTester:
             job_id = batch_data.get('job_id')
 
             # Wait a bit and check status
-            await asyncio.sleep(2)
-            status_result = await mcp.call_tool('get_job_status', {'job_id': job_id})
-            status_data = self.extract_result_data(status_result)
-            job_status = status_data.get('status', 'unknown')
+            job_status = "unknown"
+            for _ in range(10):
+                await asyncio.sleep(2)
+                status_result = await mcp.call_tool('get_job_status', {'job_id': job_id})
+                status_data = self.extract_result_data(status_result)
+                job_status = status_data.get('status', 'unknown')
+                if job_status in {"completed", "failed", "cancelled"}:
+                    break
             print(f"   Job status: {job_status}")
+            if job_status not in {"failed", "cancelled"}:
+                if job_status in {"pending", "running"}:
+                    await mcp.call_tool('cancel_job', {'job_id': job_id})
+                print("   ❌ Invalid DOI job did not fail promptly")
+                return False
 
             print("✅ Error handling tests completed!")
             return True

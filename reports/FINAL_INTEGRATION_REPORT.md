@@ -15,6 +15,7 @@ The paperscraper MCP server imports successfully and exposes all 12 documented t
 | Sync Tool Tests | ✅ Contract verified | 5/5 live | bioRxiv correctly reports missing local dumps |
 | Submit API Tests | ⚠️ Partial | 0/1 live | External publisher access failed; deterministic job result contract passes |
 | Job Management | ✅ Complete | 100% | Status and list checks passed |
+| Real-World Scenarios | ⚠️ Partial | 2/4 live | Search workflows pass; preprint-dependent and live PDF batch scenarios fail honestly |
 | Error Handling | ✅ Complete | 100% | Missing dump and invalid inputs return structured errors |
 
 **Overall Integration Score: 7/8 tests passed (87.5%); not production-complete without accessible publisher credentials or an open-access fixture.**
