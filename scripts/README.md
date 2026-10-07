@@ -175,16 +175,33 @@ def search_pubmed(query: str, output_file: str = None, max_papers: int = 50):
 | `pdf_download.py` | `run_pdf_download(input_data, output_path, config, **kwargs)` | input_data, api_keys, save_metadata |
 | `impact_factor_lookup.py` | `run_impact_factor_lookup(input_data, output_file, config, **kwargs)` | input_data, threshold, min_impact, max_impact |
 
+## Job Cleanup
+
+`cleanup_jobs.py` defaults to a non-mutating dry-run. It only selects expired terminal jobs whose status is `completed`, `failed`, or `cancelled`, and it never follows symlinked job directories.
+
+```bash
+# Preview jobs older than 30 days
+python scripts/cleanup_jobs.py --older-than-days 30 --dry-run
+
+# Archive reviewed jobs with a manifest
+python scripts/cleanup_jobs.py \
+  --older-than-days 30 \
+  --archive-dir "$HOME/paperscraper-job-archive" \
+  --apply
+```
+
+Deletion additionally requires `--delete --apply`; neither is the default.
+
 ## Dependencies
 
 All scripts require:
-- **Python 3.8+**
+- **Python 3.11+**
 - **paperscraper**: Core functionality (cannot be removed)
 - **Standard library**: argparse, json, logging, pathlib, typing
 
 Optional (automatically handled):
 - **API keys file**: For PDF downloads from publishers
-- **bioRxiv dumps**: Automatically downloaded when needed
+- **bioRxiv dumps**: Explicitly download with `--download-dumps --server <server>`
 
 ## Error Handling
 
@@ -209,7 +226,7 @@ head test_results.jsonl
 ## Performance
 
 - **PubMed/arXiv**: Fast (< 3s for 50 papers)
-- **bioRxiv**: Slow first time (dump download), fast thereafter
+- **bioRxiv**: Requires an explicit local dump download; searches are fast once available
 - **Citation retrieval**: Rate limited (1s delay between requests)
 - **PDF download**: Rate limited (2s delay), depends on source availability
 - **Impact factor**: Fast (< 2s for most queries)

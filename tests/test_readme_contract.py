@@ -50,3 +50,9 @@ def test_runtime_examples_do_not_use_pubdate():
         "configs/pubmed_search_config.json",
     ):
         assert "pubdate" not in (PROJECT_ROOT / relative_path).read_text()
+
+
+def test_readme_uses_safe_job_cleanup_workflow():
+    assert "scripts/cleanup_jobs.py" in README
+    assert "--dry-run" in README
+    assert "rm -rf jobs/" not in README

@@ -628,8 +628,22 @@ Use get_job_log with job_id "<job_id>" and tail 100 to see error details
 # Check available space
 df -h jobs/
 
-# Clean up old jobs
-rm -rf jobs/completed_job_*
+# Preview eligible completed/failed/cancelled jobs older than 30 days
+./env/bin/python scripts/cleanup_jobs.py \
+  --older-than-days 30 \
+  --dry-run
+
+# Archive reviewed jobs instead of deleting them
+./env/bin/python scripts/cleanup_jobs.py \
+  --older-than-days 30 \
+  --archive-dir "$HOME/paperscraper-job-archive" \
+  --apply
+
+# Permanent deletion requires an additional explicit --delete flag
+./env/bin/python scripts/cleanup_jobs.py \
+  --older-than-days 30 \
+  --delete \
+  --apply
 ```
 
 ### Performance Issues
