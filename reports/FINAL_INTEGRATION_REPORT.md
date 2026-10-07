@@ -2,9 +2,9 @@
 
 ## 🎉 Executive Summary
 
-**Status: ⚠️ PARTIAL - 7/8 AUTOMATED CHECKS PASS**
+**Status: ✅ 8/8 AUTOMATED CHECKS PASS**
 
-The paperscraper MCP server imports successfully and exposes all 12 documented tools. The latest automated run (2026-10-07) passed 7/8 checks; the live `submit_pdf_batch` check failed after the publisher returned 403/400 responses and required a Wiley TDM token. The deterministic submit → status → result contract passes separately.
+The paperscraper MCP server imports successfully and exposes all 12 documented tools. The latest automated run (2026-10-07) passed 8/8 checks, including a real PDF download using the verified open-access PLOS DOI `10.1371/journal.pone.0000308`.
 
 ## 📊 Test Results Summary
 
@@ -13,12 +13,12 @@ The paperscraper MCP server imports successfully and exposes all 12 documented t
 | Pre-flight Validation | ✅ Complete | 100% | Server startup and 12-tool discovery |
 | Claude Code Integration | ⚠️ Isolated verification | N/A | Verified without changing the user's global MCP configuration |
 | Sync Tool Tests | ✅ Contract verified | 5/5 live | bioRxiv correctly reports missing local dumps |
-| Submit API Tests | ⚠️ Partial | 0/1 live | External publisher access failed; deterministic job result contract passes |
+| Submit API Tests | ✅ Complete | 1/1 live | Submitted, completed, and retrieved a real open-access PDF |
 | Job Management | ✅ Complete | 100% | Status and list checks passed |
-| Real-World Scenarios | ⚠️ Partial | 2/4 live | Search workflows pass; preprint-dependent and live PDF batch scenarios fail honestly |
+| Real-World Scenarios | ⚠️ Partial | 3/4 live | PDF batch now passes with open-access fixtures; preprint workflow still needs a full local dump |
 | Error Handling | ✅ Complete | 100% | Missing dump and invalid inputs return structured errors |
 
-**Overall Integration Score: 7/8 tests passed (87.5%); not production-complete without accessible publisher credentials or an open-access fixture.**
+**Overall Integration Score: 8/8 tests passed (100%). Full-history preprint search remains dependent on downloading a local dump.**
 
 ## 🛠️ Installation & Setup
 
@@ -59,7 +59,7 @@ claude mcp list | grep paperscraper
 | `search_biorxiv` | Search bioRxiv/medRxiv | 0.1s | `search_biorxiv("CRISPR", max_papers=10)` |
 | `get_citations` | Get citation counts | 2-4s | `get_citations("10.1038/nature12373")` |
 | `lookup_impact_factor` | Find journal impact factors | 1-2s | `lookup_impact_factor("Nature", threshold=80)` |
-| `download_single_pdf` | Download single PDF | 5-30s | `download_single_pdf("10.1038/nature12373")` |
+| `download_single_pdf` | Download single PDF | 5-30s | `download_single_pdf("10.1371/journal.pone.0000308")` |
 
 ### Job Management Tools
 | Tool | Purpose | Usage |
@@ -89,7 +89,7 @@ claude mcp list | grep paperscraper
 
 ### Batch Processing
 ```
-"Download PDFs for these DOIs: ['10.1038/nature12373', '10.1126/science.1234567', '10.1056/NEJMoa2117128']"
+"Download PDFs for these open-access DOIs: ['10.1371/journal.pone.0000308', '10.1371/journal.pone.0280000']"
 ```
 
 ### Research Comparison
@@ -126,7 +126,7 @@ claude mcp list | grep paperscraper
 | Job submission | <1s | ✅ Instant |
 | Status tracking | Real-time | ✅ Responsive |
 | Log retrieval | <1s | ✅ Fast |
-| Result access | Contract verified in <1s deterministic test | ⚠️ Live download blocked externally |
+| Result access | Completed job returned a real PDF and structured result | ✅ Verified |
 
 ## 🔧 Troubleshooting Guide
 
@@ -231,7 +231,7 @@ Use these test prompts with Claude Code:
 
 #### Batch Processing Test
 ```
-"Submit a batch job to download PDFs for DOIs: ['10.1038/nature12373'], then monitor its progress."
+"Submit a batch job to download PDFs for DOIs: ['10.1371/journal.pone.0000308'], then monitor its progress."
 ```
 
 ## 📁 Project Structure
@@ -288,7 +288,7 @@ paperscraper_mcp/
 - [x] Claude Code registration verified in an isolated config directory
 - [x] All 12 tools discovered and callable
 - [x] Sync tools complete within expected time frames
-- [ ] Submit API live download completes end-to-end (external publisher access failed)
+- [x] Submit API live download completes end-to-end with the verified open-access fixture
 - [x] Job management tools work correctly
 - [ ] All real-world scenarios pass without external credentials
 - [x] Error handling returns structured failures for missing dumps and invalid input
@@ -297,18 +297,17 @@ paperscraper_mcp/
 
 ## 🎉 Conclusion
 
-The paperscraper MCP server integration is **functionally verified for local tools and job coordination**, but the live PDF-download check remains externally blocked by publisher authentication and rate limits.
+The paperscraper MCP server integration is **verified for local tools, live metadata APIs, job coordination, and an open-access PDF download path**. Publisher-restricted PDFs still require API credentials.
 
 **Key Achievements:**
 - ✅ 12/12 documented tools discovered
 - ✅ Claude Code registration verified in isolation
-- ✅ Deterministic job submission, result, and log contracts pass
-- ⚠️ Live `submit_pdf_batch` remains blocked by external publisher access
+- ✅ Live `submit_pdf_batch` completed and returned a real PLOS PDF
 - ⚠️ Full-history preprint dumps were intentionally not downloaded
 
-**Ready for:** Controlled research workflows and metadata search. PDF batch downloading needs publisher credentials or an open-access fixture before production use.
+**Ready for:** Verified research workflows, metadata search, and open-access PDF collection. Publisher-restricted PDFs need API credentials.
 
 ---
 
 **Integration Updated:** 2026-10-07
-**Final Status:** ⚠️ PARTIAL - EXTERNAL PDF ACCESS REQUIRED
+**Final Status:** ✅ 8/8 AUTOMATED CHECKS PASS

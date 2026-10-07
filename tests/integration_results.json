@@ -1,5 +1,5 @@
 {
-  "test_date": "2026-10-07T16:22:56.552512",
+  "test_date": "2026-10-07T18:33:54.168025",
   "server_path": "src/server.py",
   "tests": {
     "server_startup": {
@@ -22,13 +22,13 @@
     },
     "sync_tool_search_pubmed": {
       "status": "passed",
-      "duration_seconds": 3.26,
+      "duration_seconds": 3.37,
       "result_type": "<class 'dict'>",
       "error": null
     },
     "sync_tool_search_arxiv": {
       "status": "passed",
-      "duration_seconds": 2.99,
+      "duration_seconds": 4.19,
       "result_type": "<class 'dict'>",
       "error": null
     },
@@ -40,23 +40,23 @@
     },
     "sync_tool_get_citations": {
       "status": "passed",
-      "duration_seconds": 3.38,
+      "duration_seconds": 4.02,
       "result_type": "<class 'dict'>",
       "error": null
     },
     "sync_tool_lookup_impact_factor": {
       "status": "passed",
-      "duration_seconds": 1.59,
+      "duration_seconds": 1.68,
       "result_type": "<class 'dict'>",
       "error": null
     },
     "submit_workflow_submit_pdf_batch": {
-      "status": "failed",
-      "job_id": "2f2e14c1",
-      "final_status": "failed",
-      "duration_seconds": 42.05,
-      "status_checks": 20,
-      "result_available": false,
+      "status": "passed",
+      "job_id": "d4a7bfac",
+      "final_status": "completed",
+      "duration_seconds": 6.01,
+      "status_checks": 2,
+      "result_available": true,
       "logs_available": true
     },
     "job_management": {
@@ -69,10 +69,10 @@
   "issues": [],
   "summary": {
     "total_tests": 8,
-    "passed": 7,
-    "failed": 1,
+    "passed": 8,
+    "failed": 0,
     "errors": 0,
-    "pass_rate": "87.5%",
-    "ready_for_production": false
+    "pass_rate": "100.0%",
+    "ready_for_production": true
   }
 }

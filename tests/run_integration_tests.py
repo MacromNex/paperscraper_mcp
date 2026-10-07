@@ -271,7 +271,7 @@ class MCPTestRunner:
 
         # Test 3: Submit workflow (use small test case)
         await self.test_submit_workflow("submit_pdf_batch", {
-            "doi_list": ["10.1038/nature12373"],  # Just one paper for testing
+            "doi_list": ["10.1371/journal.pone.0000308"],
             "job_name": "integration_test"
         })
 

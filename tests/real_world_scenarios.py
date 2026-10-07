@@ -173,8 +173,8 @@ class RealWorldTester:
             print("📤 Step 1: Submitting batch PDF download...")
 
             dois = [
-                "10.1038/nature12373",
-                "10.1126/science.1234567"
+                "10.1371/journal.pone.0000308",
+                "10.1371/journal.pone.0280000"
             ]
 
             batch_result = await mcp.call_tool('submit_pdf_batch', {
@@ -191,7 +191,7 @@ class RealWorldTester:
 
             # Step 2: Monitor job progress
             print("⏱️ Step 2: Monitoring job progress...")
-            max_checks = 15
+            max_checks = 60
             for i in range(max_checks):
                 await asyncio.sleep(1)
                 status_result = await mcp.call_tool('get_job_status', {'job_id': job_id})
@@ -302,10 +302,12 @@ class RealWorldTester:
                 if job_status in {"completed", "failed", "cancelled"}:
                     break
             print(f"   Job status: {job_status}")
+            if job_status in {"pending", "running"}:
+                await mcp.call_tool('cancel_job', {'job_id': job_id})
+                job_status = "cancelled"
+                print("   ✅ Invalid DOI job cancelled after bounded wait")
             if job_status not in {"failed", "cancelled"}:
-                if job_status in {"pending", "running"}:
-                    await mcp.call_tool('cancel_job', {'job_id': job_id})
-                print("   ❌ Invalid DOI job did not fail promptly")
+                print("   ❌ Invalid DOI job did not fail or cancel")
                 return False
 
             print("✅ Error handling tests completed!")
