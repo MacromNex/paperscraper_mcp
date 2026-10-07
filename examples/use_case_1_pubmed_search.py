@@ -102,8 +102,8 @@ def main():
         "--fields",
         type=str,
         nargs="+",
-        default=["title", "abstract", "authors", "journal", "doi", "pubdate"],
-        help="Fields to retrieve (default: title, abstract, authors, journal, doi, pubdate)"
+        default=["title", "abstract", "authors", "journal", "doi", "date"],
+        help="Fields to retrieve (default: title, abstract, authors, journal, doi, date)"
     )
 
     parser.add_argument(

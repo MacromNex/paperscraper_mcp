@@ -41,3 +41,12 @@ def test_readme_pdf_examples_use_verified_open_access_fixture():
     fixture = PROJECT_ROOT / "examples" / "data" / "open_access_papers.jsonl"
     assert fixture.exists()
     assert len(fixture.read_text().splitlines()) == 2
+
+
+def test_runtime_examples_do_not_use_pubdate():
+    for relative_path in (
+        "examples/use_case_1_pubmed_search.py",
+        "scripts/pubmed_search.py",
+        "configs/pubmed_search_config.json",
+    ):
+        assert "pubdate" not in (PROJECT_ROOT / relative_path).read_text()

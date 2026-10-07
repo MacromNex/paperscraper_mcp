@@ -55,7 +55,7 @@ The paperscraper MCP enables researchers, students, and academics to search, ret
 
 ### Prerequisites
 - Conda or Mamba (mamba recommended for faster installation)
-- Python 3.11+ (tested with 3.11.15)
+- Python 3.11+ (verified with 3.11.17)
 - Network access for database queries and API calls
 
 ### Create Environment
@@ -138,7 +138,7 @@ python scripts/arxiv_search.py \
   --max-papers 30 \
   --output results/arxiv_ml.jsonl
 
-# Multi-category search
+# AI category search
 python scripts/arxiv_search.py \
   --input "neural networks" \
   --category "cs.AI" \

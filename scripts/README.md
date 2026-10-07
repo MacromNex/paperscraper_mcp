@@ -46,7 +46,7 @@ python scripts/pubmed_search.py --input "COVID-19 AND machine learning" --output
 python scripts/pubmed_search.py --input examples/data/covid_ai_keywords.json --output results/covid_ai.jsonl
 
 # With date range
-python scripts/pubmed_search.py --input "CRISPR" --start-date "2023/01/01" --end-date "2024/01/01" --max-papers 100 --output results/crispr_2023.jsonl
+python scripts/pubmed_search.py --input "CRISPR" --start-date "2023-01-01" --end-date "2024-01-01" --max-papers 100 --output results/crispr_2023.jsonl
 ```
 
 #### 2. arXiv Search
