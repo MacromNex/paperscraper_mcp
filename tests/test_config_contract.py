@@ -95,3 +95,29 @@ def test_pdf_nested_config_is_applied(tmp_path):
         )
 
     assert mocked.call_args.kwargs["delay"] == 3.5
+
+
+def test_biorxiv_cli_uses_configured_default_server(tmp_path):
+    config_file = tmp_path / "biorxiv.json"
+    config_file.write_text('{"search": {"default_server": "medrxiv"}}')
+    success = {
+        "status": "success",
+        "result": {},
+        "output_file": None,
+        "summary": {"status": "success", "total_papers": 0},
+    }
+    argv = [
+        "biorxiv_search.py",
+        "--input",
+        "COVID-19",
+        "--config",
+        str(config_file),
+    ]
+
+    with patch.object(sys, "argv", argv), patch.object(
+        biorxiv_search, "run_biorxiv_search", return_value=success
+    ) as mocked:
+        exit_code = biorxiv_search.main()
+
+    assert exit_code == 0
+    assert mocked.call_args.kwargs["server"] == "medrxiv"

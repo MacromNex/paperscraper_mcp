@@ -346,8 +346,8 @@ def main():
 
     parser.add_argument('--server', '-s',
                        choices=SUPPORTED_SERVERS,
-                       default='biorxiv',
-                       help='Preprint server to search')
+                       default=None,
+                       help='Preprint server to search (default: config or biorxiv)')
     parser.add_argument('--max-papers', '-n', type=int, default=None,
                        help='Maximum number of papers to retrieve')
     parser.add_argument('--output', '-o',
@@ -367,10 +367,18 @@ def main():
     # Setup logging
     setup_logging(args.verbose)
 
+    # Load config before selecting the effective server.
+    config = None
+    if args.config:
+        with open(args.config) as f:
+            config = json.load(f)
+    normalized_config = normalize_script_config(config)
+    effective_server = args.server or normalized_config.get('server', 'biorxiv')
+
     # Handle dump downloads only
     if args.download_dumps:
-        logging.info(f"Downloading the {args.server} dump...")
-        results = download_server_dumps([args.server])
+        logging.info(f"Downloading the {effective_server} dump...")
+        results = download_server_dumps([effective_server])
 
         success_count = sum(1 for status in results.values() if status == "success")
         logging.info(f"Download complete: {success_count}/{len(results)} successful")
@@ -382,12 +390,6 @@ def main():
                 logging.error(f"❌ {server}: {status}")
 
         return 0 if success_count > 0 else 1
-
-    # Load config if provided
-    config = None
-    if args.config:
-        with open(args.config) as f:
-            config = json.load(f)
 
     # Determine keywords
     if args.input:
@@ -402,14 +404,14 @@ def main():
             logging.info(f"Using keywords: {args.input}")
     elif args.sample:
         # Use sample keywords
-        keywords = create_sample_keywords(args.server)
-        logging.info(f"Using sample keywords for {args.server}")
+        keywords = create_sample_keywords(effective_server)
+        logging.info(f"Using sample keywords for {effective_server}")
 
     if args.preview:
         logging.info("Preview mode - showing search parameters:")
-        logging.info(f"Server: {args.server}")
+        logging.info(f"Server: {effective_server}")
         logging.info(f"Keywords: {keywords}")
-        logging.info(f"Output: {args.output or f'{args.server}_results.jsonl'}")
+        logging.info(f"Output: {args.output or f'{effective_server}_results.jsonl'}")
         logging.info("To execute search, remove --preview flag")
         return 0
 
@@ -421,12 +423,12 @@ def main():
         cli_config['download_dumps_if_missing'] = args.download_if_missing
 
     # Merge configs
-    final_config = {**(config or {}), **cli_config}
+    final_config = {**normalized_config, **cli_config}
 
     # Run search
     result = run_biorxiv_search(
         keywords=keywords,
-        server=args.server,
+        server=effective_server,
         output_file=args.output,
         config=final_config
     )
