@@ -3,6 +3,7 @@
 from pathlib import Path
 import subprocess
 import sys
+import types
 from unittest.mock import patch
 
 
@@ -64,3 +65,63 @@ def test_cli_exposes_download_disable_switch():
     assert result.returncode == 0
     assert "--download-if-missing" in result.stdout
     assert "--no-download-if-missing" in result.stdout
+
+
+def test_search_preprints_limits_synthetic_dump(tmp_path):
+    output = tmp_path / "papers.jsonl"
+    output.write_text(
+        "\n".join(
+            [
+                '{"title": "paper one"}',
+                '{"title": "paper two"}',
+                '{"title": "paper three"}',
+            ]
+        )
+        + "\n"
+    )
+    fake_module = types.ModuleType("paperscraper.load_dumps")
+    fake_module.QUERY_FN_DICT = {
+        "biorxiv": lambda keywords, output_filepath: None,
+    }
+
+    with patch.dict(sys.modules, {"paperscraper.load_dumps": fake_module}):
+        result = biorxiv_search.search_preprints(
+            "biorxiv", [["CRISPR"]], str(output), max_papers=2
+        )
+
+    assert result["status"] == "success"
+    assert result["papers_count"] == 2
+    assert len(output.read_text().splitlines()) == 2
+
+
+def test_run_biorxiv_search_passes_max_papers(tmp_path):
+    with patch.object(
+        biorxiv_search,
+        "search_preprints",
+        return_value={
+            "status": "success",
+            "server": "biorxiv",
+            "output_file": str(tmp_path / "papers.jsonl"),
+            "papers_count": 1,
+        },
+    ) as search:
+        biorxiv_search.run_biorxiv_search(
+            "CRISPR",
+            server="biorxiv",
+            output_file=tmp_path / "papers.jsonl",
+            config={"max_papers": 1},
+        )
+
+    assert search.call_args.kwargs["max_papers"] == 1
+
+
+def test_cli_exposes_max_papers():
+    result = subprocess.run(
+        [sys.executable, str(PROJECT_ROOT / "scripts" / "biorxiv_search.py"), "--help"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0
+    assert "--max-papers" in result.stdout

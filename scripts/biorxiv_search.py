@@ -28,6 +28,7 @@ from typing import List, Optional, Dict, Any, Union
 # ==============================================================================
 DEFAULT_CONFIG = {
     "server": "biorxiv",
+    "max_papers": 50,
     "output_format": "jsonl",
     "download_dumps_if_missing": False
 }
@@ -80,7 +81,12 @@ def download_server_dumps(servers: List[str]) -> Dict[str, str]:
 
     return results
 
-def search_preprints(server: str, keywords: List[List[str]], output_filepath: str) -> Dict[str, Any]:
+def search_preprints(
+    server: str,
+    keywords: List[List[str]],
+    output_filepath: str,
+    max_papers: Optional[int] = None,
+) -> Dict[str, Any]:
     """
     Search preprints on specified server.
     Simplified from original examples/use_case_3_biorxiv_search.py
@@ -111,7 +117,11 @@ def search_preprints(server: str, keywords: List[List[str]], output_filepath: st
         if Path(output_filepath).exists():
             with open(output_filepath, 'r') as f:
                 lines = f.readlines()
-                result["papers_count"] = len(lines)
+            if max_papers is not None and len(lines) > max_papers:
+                lines = lines[:max_papers]
+                with open(output_filepath, 'w') as f:
+                    f.writelines(lines)
+            result["papers_count"] = len(lines)
 
     except Exception as e:
         result["status"] = "error"
@@ -250,7 +260,12 @@ def run_biorxiv_search(
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         # Perform search
-        search_result = search_preprints(server, keyword_list, str(output_path))
+        search_result = search_preprints(
+            server,
+            keyword_list,
+            str(output_path),
+            max_papers=config.get('max_papers'),
+        )
 
         if search_result["status"] == "error":
             # Handle missing dumps
@@ -260,7 +275,12 @@ def run_biorxiv_search(
 
                 if dump_result.get(server) == "success":
                     logging.info("Retrying search after dump download...")
-                    search_result = search_preprints(server, keyword_list, str(output_path))
+                    search_result = search_preprints(
+                        server,
+                        keyword_list,
+                        str(output_path),
+                        max_papers=config.get('max_papers'),
+                    )
                 else:
                     search_result["error"] = f"Failed to download dumps: {dump_result.get(server)}"
 
@@ -326,6 +346,8 @@ def main():
                        choices=SUPPORTED_SERVERS,
                        default='biorxiv',
                        help='Preprint server to search')
+    parser.add_argument('--max-papers', '-n', type=int, default=None,
+                       help='Maximum number of papers to retrieve')
     parser.add_argument('--output', '-o',
                        help='Output file path (JSONL format)')
     parser.add_argument('--config', '-c',
@@ -391,6 +413,8 @@ def main():
 
     # Override config with CLI args
     cli_config = {}
+    if args.max_papers is not None:
+        cli_config['max_papers'] = args.max_papers
     if args.download_if_missing is not None:
         cli_config['download_dumps_if_missing'] = args.download_if_missing
 
