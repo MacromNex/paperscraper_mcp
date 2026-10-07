@@ -23,8 +23,12 @@ import sys
 from pathlib import Path
 from typing import List, Optional, Dict, Any, Union
 
+import arxiv
+
 # Essential paperscraper imports (required for functionality)
-from paperscraper.arxiv import get_and_dump_arxiv_papers
+from paperscraper.arxiv import get_and_dump_arxiv_papers, get_arxiv_papers_api
+from paperscraper.arxiv.utils import get_query_from_keywords
+from paperscraper.utils import dump_papers
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -34,6 +38,12 @@ DEFAULT_CONFIG = {
     "backend": "api",
     "sort_by": "relevance",
     "output_format": "jsonl"
+}
+
+ARXIV_SORT_OPTIONS = {
+    "relevance": arxiv.SortCriterion.Relevance,
+    "lastUpdatedDate": arxiv.SortCriterion.LastUpdatedDate,
+    "submittedDate": arxiv.SortCriterion.SubmittedDate,
 }
 
 # ==============================================================================
@@ -119,10 +129,12 @@ def run_arxiv_search(
     config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
 
     # Convert string query to keyword format expected by paperscraper
-    if isinstance(query, str):
-        keywords = [[query]]
-    else:
-        keywords = query
+    keywords = [[query]] if isinstance(query, str) else query
+
+    category = config.get('category')
+    categories = []
+    if category:
+        categories = [item.strip() for item in category.split(',') if item.strip()]
 
     # Prepare search parameters
     search_params = {
@@ -131,27 +143,47 @@ def run_arxiv_search(
         'backend': config.get('backend', 'api')
     }
 
-    # Add optional parameters
-    if config.get('category'):
-        search_params['category'] = config['category']
-
     if config.get('start_date'):
         search_params['start_date'] = config['start_date']
 
     if config.get('end_date'):
         search_params['end_date'] = config['end_date']
 
-    if config.get('sort_by') and config['sort_by'] != "relevance":
-        search_params['sort_by'] = config['sort_by']
+    search_options = {}
+    sort_by = config.get('sort_by', 'relevance')
+    if sort_by != "relevance" and config.get('backend', 'api') == "api":
+        try:
+            search_options['sort_by'] = ARXIV_SORT_OPTIONS[sort_by]
+        except KeyError as exc:
+            raise ValueError(f"Unsupported arXiv sort order: {sort_by}") from exc
 
     try:
+        def fetch_api_papers():
+            query_text = get_query_from_keywords(
+                keywords,
+                start_date=config.get('start_date', 'None'),
+                end_date=config.get('end_date', 'None'),
+            )
+            if categories:
+                category_query = " OR ".join(f"cat:{item}" for item in categories)
+                query_text = f"{query_text} AND ({category_query})"
+
+            api_options = {'max_results': config.get('max_papers', 50)}
+            if search_options:
+                api_options['search_options'] = search_options
+            return get_arxiv_papers_api(query_text, **api_options)
+
         if output_file:
             # Save to file
             output_path = Path(output_file)
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            search_params['output_filepath'] = str(output_path)
 
-            get_and_dump_arxiv_papers(**search_params)
+            if config.get('backend', 'api') == "api":
+                papers = fetch_api_papers()
+                dump_papers(papers, str(output_path))
+            else:
+                search_params['output_filepath'] = str(output_path)
+                get_and_dump_arxiv_papers(**search_params)
 
             # Generate summary
             summary = save_results_summary(output_path)
@@ -167,20 +199,21 @@ def run_arxiv_search(
                 "summary": summary
             }
         else:
-            # For no output file, we still need to save temporarily to get results
-            # This is a limitation of the paperscraper API design
-            temp_output = Path("temp_arxiv_results.jsonl")
-            search_params['output_filepath'] = str(temp_output)
+            if config.get('backend', 'api') == "api":
+                papers = fetch_api_papers()
+                result = papers.to_dict('records') if hasattr(papers, 'to_dict') else papers
+            else:
+                # Local dump search is file-backed by design.
+                temp_output = Path("temp_arxiv_results.jsonl")
+                search_params['output_filepath'] = str(temp_output)
+                get_and_dump_arxiv_papers(**search_params)
 
-            get_and_dump_arxiv_papers(**search_params)
-
-            # Read results and clean up temp file
-            result = []
-            if temp_output.exists():
-                with open(temp_output, 'r') as f:
-                    for line in f:
-                        result.append(json.loads(line.strip()))
-                temp_output.unlink()  # Delete temp file
+                result = []
+                if temp_output.exists():
+                    with open(temp_output, 'r') as f:
+                        for line in f:
+                            result.append(json.loads(line.strip()))
+                    temp_output.unlink()
 
             return {
                 "result": result,
