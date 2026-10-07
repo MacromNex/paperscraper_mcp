@@ -93,7 +93,7 @@ class MCPTestRunner:
             }
 
             if success:
-                if expected_error_type:
+                if expected_error_type and expected_error:
                     print(f"✅ {tool_name} returned expected {expected_error_type}")
                 else:
                     print(f"✅ {tool_name} completed in {duration:.2f}s")
