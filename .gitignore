@@ -22,3 +22,5 @@ logs/
 test_results/
 env_*/
 biorxiv_results.jsonl
+downloaded_papers/
+downloaded_papers.json
