@@ -6,6 +6,8 @@ import sys
 import types
 from unittest.mock import patch
 
+from paperscraper.xrxiv.xrxiv_query import XRXivQuery
+
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
@@ -68,20 +70,22 @@ def test_cli_exposes_download_disable_switch():
 
 
 def test_search_preprints_limits_synthetic_dump(tmp_path):
-    output = tmp_path / "papers.jsonl"
-    output.write_text(
+    dump = tmp_path / "biorxiv_dump.jsonl"
+    dump.write_text(
         "\n".join(
             [
-                '{"title": "paper one"}',
-                '{"title": "paper two"}',
-                '{"title": "paper three"}',
+                '{"title": "CRISPR paper one", "doi": "10.1/one", "authors": "A", "abstract": "a", "date": "2024-01-01", "journal": "bioRxiv"}',
+                '{"title": "CRISPR paper two", "doi": "10.1/two", "authors": "B", "abstract": "b", "date": "2024-02-01", "journal": "bioRxiv"}',
+                '{"title": "unrelated paper", "doi": "10.1/three", "authors": "C", "abstract": "c", "date": "2024-03-01", "journal": "bioRxiv"}',
             ]
         )
         + "\n"
     )
+    output = tmp_path / "papers.jsonl"
+    query = XRXivQuery(str(dump))
     fake_module = types.ModuleType("paperscraper.load_dumps")
     fake_module.QUERY_FN_DICT = {
-        "biorxiv": lambda keywords, output_filepath: None,
+        "biorxiv": query.search_keywords,
     }
 
     with patch.dict(sys.modules, {"paperscraper.load_dumps": fake_module}):
@@ -92,6 +96,7 @@ def test_search_preprints_limits_synthetic_dump(tmp_path):
     assert result["status"] == "success"
     assert result["papers_count"] == 2
     assert len(output.read_text().splitlines()) == 2
+    assert "unrelated" not in output.read_text()
 
 
 def test_run_biorxiv_search_passes_max_papers(tmp_path):
