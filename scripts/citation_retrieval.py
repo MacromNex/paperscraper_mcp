@@ -21,12 +21,14 @@ import json
 import logging
 import sys
 import time
+import requests
 from pathlib import Path
 from typing import Dict, List, Optional, Any, Union
 
 # Essential paperscraper imports (required for functionality)
 from paperscraper.citations import get_citations_by_doi, get_citations_from_title
 from lib.config import normalize_script_config
+from semanticscholar import SemanticScholar
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -55,6 +57,44 @@ def is_doi(identifier: str) -> bool:
     """Check if identifier looks like a DOI."""
     return identifier.startswith('10.') and '/' in identifier
 
+
+def get_citations_from_title_openalex(title: str) -> int:
+    """Resolve citation count from the OpenAlex title search API."""
+    response = requests.get(
+        "https://api.openalex.org/works",
+        params={"search": title, "per-page": 1},
+        timeout=15,
+    )
+    response.raise_for_status()
+    results = response.json().get("results") or []
+    if not results:
+        raise ValueError("OpenAlex returned no matches")
+    return int(results[0].get("cited_by_count", 0))
+
+
+def get_citations_from_title_with_fallback(title: str) -> int:
+    """Resolve a title through OpenAlex, Semantic Scholar, then Google Scholar."""
+    try:
+        return get_citations_from_title_openalex(title)
+    except Exception as openalex_error:
+        try:
+            matches = SemanticScholar().search_paper(
+                title, limit=1, fields=["title", "citationCount"]
+            )
+            if not matches:
+                raise ValueError("Semantic Scholar returned no matches")
+            return int(matches[0].citationCount)
+        except Exception as semantic_error:
+            try:
+                return get_citations_from_title(title)
+            except Exception as scholar_error:
+                raise RuntimeError(
+                    "Could not retrieve citations by title. "
+                    f"OpenAlex: {openalex_error}; "
+                    f"Semantic Scholar: {semantic_error}; "
+                    f"Google Scholar: {scholar_error}"
+                ) from scholar_error
+
 def process_single_paper(identifier: str, identifier_type: str = None) -> Dict[str, Any]:
     """
     Process a single paper and get citation count.
@@ -75,7 +115,7 @@ def process_single_paper(identifier: str, identifier_type: str = None) -> Dict[s
         if identifier_type == 'doi':
             citations = get_citations_by_doi(identifier)
         elif identifier_type == 'title':
-            citations = get_citations_from_title(identifier)
+            citations = get_citations_from_title_with_fallback(identifier)
         else:
             raise ValueError(f"Invalid identifier type: {identifier_type}")
 

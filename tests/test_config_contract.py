@@ -121,3 +121,47 @@ def test_biorxiv_cli_uses_configured_default_server(tmp_path):
 
     assert exit_code == 0
     assert mocked.call_args.kwargs["server"] == "medrxiv"
+
+
+def test_citation_title_falls_back_to_semantic_scholar():
+    with patch.object(
+        citation_retrieval,
+        "get_citations_from_title_openalex",
+        return_value=26828,
+    ) as openalex, patch.object(
+        citation_retrieval, "SemanticScholar"
+    ) as semantic_scholar, patch.object(
+        citation_retrieval, "get_citations_from_title"
+    ) as google_scholar:
+        result = citation_retrieval.process_single_paper("Attention Is All You Need")
+
+    assert result["status"] == "success"
+    assert result["citations"] == 26828
+    openalex.assert_called_once_with("Attention Is All You Need")
+    semantic_scholar.assert_not_called()
+    google_scholar.assert_not_called()
+
+
+def test_citation_title_uses_semantic_scholar_when_openalex_fails():
+    paper = type("Paper", (), {"citationCount": 195475})()
+
+    class FakeSemanticScholar:
+        def search_paper(self, title, limit=1, fields=None):
+            assert title == "Attention Is All You Need"
+            assert limit == 1
+            return [paper]
+
+    with patch.object(
+        citation_retrieval,
+        "get_citations_from_title_openalex",
+        side_effect=RuntimeError("OpenAlex unavailable"),
+    ), patch.object(
+        citation_retrieval, "SemanticScholar", FakeSemanticScholar
+    ), patch.object(
+        citation_retrieval, "get_citations_from_title"
+    ) as google_scholar:
+        result = citation_retrieval.process_single_paper("Attention Is All You Need")
+
+    assert result["status"] == "success"
+    assert result["citations"] == 195475
+    google_scholar.assert_not_called()
