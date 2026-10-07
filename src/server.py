@@ -372,10 +372,11 @@ def submit_pdf_batch(
         script_path=script_path,
         args={
             "input": dois_str,
-            "output_path": output_dir or "downloaded_papers",
+            "output_dir": output_dir or "downloaded_papers",
             "api_keys": api_keys_file
         },
-        job_name=job_name or f"pdf_batch_{len(doi_list)}_papers"
+        job_name=job_name or f"pdf_batch_{len(doi_list)}_papers",
+        result_file_arg="result_file",
     )
 
 # ==============================================================================

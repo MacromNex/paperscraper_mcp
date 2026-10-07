@@ -94,7 +94,7 @@ python scripts/citation_retrieval.py --input examples/data/papers_list.jsonl --o
 python scripts/pdf_download.py --input "10.48550/arXiv.2207.03928" --output results/paper.pdf
 
 # Batch download
-python scripts/pdf_download.py --input examples/data/paper_dois.jsonl --output results/papers/
+python scripts/pdf_download.py --input examples/data/papers_list.jsonl --output-dir results/papers/
 
 # With API keys for publishers
 python scripts/pdf_download.py --input "10.1038/nature12373" --api-keys api_keys.txt --output results/nature_paper.pdf

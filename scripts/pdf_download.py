@@ -292,7 +292,11 @@ def main():
                            help='Single DOI to download')
 
     parser.add_argument('--output', '-o',
-                       help='Output file path (single) or directory (batch)')
+                       help='Output file path for a single download')
+    parser.add_argument('--output-dir',
+                       help='Output directory for batch downloads')
+    parser.add_argument('--result-file',
+                       help='Internal path for the structured job result')
     parser.add_argument('--config', '-c',
                        help='Config file (JSON)')
     parser.add_argument('--api-keys',
@@ -307,6 +311,9 @@ def main():
                        help='Verbose logging')
 
     args = parser.parse_args()
+
+    if args.output and args.output_dir:
+        parser.error('--output and --output-dir are mutually exclusive')
 
     # Setup logging
     setup_logging(args.verbose)
@@ -383,9 +390,15 @@ def main():
     # Run download
     result = run_pdf_download(
         input_data=input_data,
-        output_path=args.output,
+        output_path=args.output_dir or args.output,
         config=final_config
     )
+
+    if args.result_file:
+        result_path = Path(args.result_file)
+        result_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(result_path, 'w') as f:
+            json.dump(result, f, indent=2)
 
     # Display results
     if result['summary']['status'] == 'success':

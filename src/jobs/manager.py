@@ -3,6 +3,7 @@
 import uuid
 import json
 import subprocess
+import sys
 import threading
 from pathlib import Path
 from datetime import datetime
@@ -29,7 +30,8 @@ class JobManager:
         self,
         script_path: str,
         args: Dict[str, Any],
-        job_name: str = None
+        job_name: str = None,
+        result_file_arg: Optional[str] = None
     ) -> Dict[str, Any]:
         """Submit a new job for background execution.
 
@@ -37,6 +39,7 @@ class JobManager:
             script_path: Path to the script to run
             args: Arguments to pass to the script
             job_name: Optional name for the job
+            result_file_arg: Optional CLI argument that receives the job result path
 
         Returns:
             Dict with job_id and status
@@ -61,7 +64,7 @@ class JobManager:
         self._save_metadata(job_id, metadata)
 
         # Start job in background
-        self._start_job(job_id, script_path, args, job_dir)
+        self._start_job(job_id, script_path, args, job_dir, result_file_arg)
 
         return {
             "status": "submitted",
@@ -69,7 +72,14 @@ class JobManager:
             "message": f"Job submitted. Use get_job_status('{job_id}') to check progress."
         }
 
-    def _start_job(self, job_id: str, script_path: str, args: Dict, job_dir: Path):
+    def _start_job(
+        self,
+        job_id: str,
+        script_path: str,
+        args: Dict,
+        job_dir: Path,
+        result_file_arg: Optional[str],
+    ):
         """Start job execution in background thread."""
         def run_job():
             metadata = self._load_metadata(job_id)
@@ -78,19 +88,17 @@ class JobManager:
             self._save_metadata(job_id, metadata)
 
             try:
-                # Build command - use mamba run to execute in the right environment
-                cmd = [
-                    "mamba", "run", "-p", str(Path(script_path).parent.parent / "env"),
-                    "python", script_path
-                ]
+                # Use the same interpreter that runs the MCP server.
+                cmd = [sys.executable, script_path]
 
                 for key, value in args.items():
                     if value is not None:
-                        cmd.extend([f"--{key}", str(value)])
+                        cli_key = key.replace("_", "-")
+                        cmd.extend([f"--{cli_key}", str(value)])
 
-                # Set output paths
-                output_file = job_dir / "output.json"
-                cmd.extend(["--output", str(output_file)])
+                if result_file_arg:
+                    cli_key = result_file_arg.replace("_", "-")
+                    cmd.extend([f"--{cli_key}", str(job_dir / "output.json")])
 
                 # Run script
                 log_file = job_dir / "job.log"
