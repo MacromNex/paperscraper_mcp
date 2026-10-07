@@ -6,6 +6,7 @@ import sys
 import types
 from unittest.mock import patch
 
+import pytest
 from paperscraper.xrxiv.xrxiv_query import XRXivQuery
 
 
@@ -69,8 +70,9 @@ def test_cli_exposes_download_disable_switch():
     assert "--no-download-if-missing" in result.stdout
 
 
-def test_search_preprints_limits_synthetic_dump(tmp_path):
-    dump = tmp_path / "biorxiv_dump.jsonl"
+@pytest.mark.parametrize("server", ["biorxiv", "medrxiv", "chemrxiv"])
+def test_search_preprints_limits_synthetic_dump(tmp_path, server):
+    dump = tmp_path / f"{server}_dump.jsonl"
     dump.write_text(
         "\n".join(
             [
@@ -85,12 +87,12 @@ def test_search_preprints_limits_synthetic_dump(tmp_path):
     query = XRXivQuery(str(dump))
     fake_module = types.ModuleType("paperscraper.load_dumps")
     fake_module.QUERY_FN_DICT = {
-        "biorxiv": query.search_keywords,
+        server: query.search_keywords,
     }
 
     with patch.dict(sys.modules, {"paperscraper.load_dumps": fake_module}):
         result = biorxiv_search.search_preprints(
-            "biorxiv", [["CRISPR"]], str(output), max_papers=2
+            server, [["CRISPR"]], str(output), max_papers=2
         )
 
     assert result["status"] == "success"
