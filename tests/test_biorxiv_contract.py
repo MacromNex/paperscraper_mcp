@@ -17,12 +17,15 @@ import biorxiv_search  # noqa: E402
 
 
 def test_missing_dump_has_actionable_error(tmp_path):
-    result = biorxiv_search.run_biorxiv_search(
-        "CRISPR",
-        server="biorxiv",
-        output_file=tmp_path / "papers.jsonl",
-        config={"download_dumps_if_missing": False},
-    )
+    fake_module = types.ModuleType("paperscraper.load_dumps")
+    fake_module.QUERY_FN_DICT = {}
+    with patch.dict(sys.modules, {"paperscraper.load_dumps": fake_module}):
+        result = biorxiv_search.run_biorxiv_search(
+            "CRISPR",
+            server="biorxiv",
+            output_file=tmp_path / "papers.jsonl",
+            config={"download_dumps_if_missing": False},
+        )
 
     assert result["summary"]["error_type"] == "no_dump"
     assert "download-dumps" in result["summary"]["error"]
@@ -132,3 +135,32 @@ def test_cli_exposes_max_papers():
 
     assert result.returncode == 0
     assert "--max-papers" in result.stdout
+
+
+def test_search_preprints_ignores_blank_output(tmp_path):
+    output = tmp_path / "empty.jsonl"
+    fake_module = types.ModuleType("paperscraper.load_dumps")
+    fake_module.QUERY_FN_DICT = {
+        "chemrxiv": lambda keywords, output_filepath: open(
+            output_filepath, "w"
+        ).write("\n"),
+    }
+
+    with patch.dict(sys.modules, {"paperscraper.load_dumps": fake_module}):
+        result = biorxiv_search.search_preprints(
+            "chemrxiv", [["drug discovery"]], str(output), max_papers=25
+        )
+
+    assert result["status"] == "success"
+    assert result["papers_count"] == 0
+
+
+def test_summary_treats_blank_output_as_zero_papers(tmp_path):
+    output = tmp_path / "empty.jsonl"
+    output.write_text("\n")
+
+    summary = biorxiv_search.save_results_summary(output, "chemrxiv")
+
+    assert summary["status"] == "success"
+    assert summary["total_papers"] == 0
+    assert "sample_title" not in summary

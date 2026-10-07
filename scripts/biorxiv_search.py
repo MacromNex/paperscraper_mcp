@@ -118,7 +118,7 @@ def search_preprints(
         # Count papers in output file
         if Path(output_filepath).exists():
             with open(output_filepath, 'r') as f:
-                lines = f.readlines()
+                lines = [line for line in f if line.strip()]
             if max_papers is not None and len(lines) > max_papers:
                 lines = lines[:max_papers]
                 with open(output_filepath, 'w') as f:
@@ -180,7 +180,7 @@ def save_results_summary(output_file: Path, server: str) -> Dict[str, Any]:
         return {"status": "error", "message": "Output file not found"}
 
     with open(output_file, 'r') as f:
-        lines = f.readlines()
+        lines = [line for line in f if line.strip()]
 
     summary = {
         "status": "success",
