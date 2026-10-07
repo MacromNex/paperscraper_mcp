@@ -20,6 +20,7 @@ import argparse
 import json
 import logging
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Dict, Any, Union
 
@@ -31,9 +32,23 @@ from paperscraper.pubmed import get_and_dump_pubmed_papers, get_pubmed_papers
 # ==============================================================================
 DEFAULT_CONFIG = {
     "max_papers": 50,
-    "fields": ["title", "abstract", "authors", "journal", "doi", "pubdate"],
+    "fields": ["title", "abstract", "authors", "journal", "doi", "date"],
     "output_format": "jsonl"
 }
+
+
+def _normalize_pubmed_date(value: Optional[str]) -> Optional[str]:
+    """Normalize a user-facing ISO date to the format accepted by paperscraper."""
+    if not value:
+        return None
+
+    for date_format in ("%Y-%m-%d", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(value, date_format).strftime("%Y/%m/%d")
+        except ValueError:
+            continue
+
+    raise ValueError(f"Invalid date '{value}'; expected YYYY-MM-DD")
 
 # ==============================================================================
 # Setup Logging (simplified from loguru)
@@ -127,12 +142,14 @@ def run_pubmed_search(
         'keywords': keywords,
         'max_results': config.get('max_papers', 50)
     }
+    start_date = _normalize_pubmed_date(config.get('start_date'))
+    end_date = _normalize_pubmed_date(config.get('end_date'))
 
     # Add optional date filters
-    if config.get('start_date'):
-        search_params['start_date'] = config['start_date']
-    if config.get('end_date'):
-        search_params['end_date'] = config['end_date']
+    if start_date:
+        search_params['start_date'] = start_date
+    if end_date:
+        search_params['end_date'] = end_date
 
     try:
         if output_file:
@@ -158,8 +175,21 @@ def run_pubmed_search(
             }
         else:
             # Return data directly
+            query_text = (
+                query
+                if isinstance(query, str)
+                else ' AND '.join([' OR '.join(group) for group in keywords])
+            )
+            if start_date or end_date:
+                start_bound = start_date or "1000/01/01"
+                end_bound = end_date or "3000/01/01"
+                query_text += (
+                    f' AND ("{start_bound}"[Date - Create]'
+                    f' : "{end_bound}"[Date - Create])'
+                )
+
             results_df = get_pubmed_papers(
-                query if isinstance(query, str) else ' AND '.join([' OR '.join(group) for group in keywords]),
+                query_text,
                 fields=config.get('fields', DEFAULT_CONFIG['fields']),
                 max_results=config.get('max_papers', 50)
             )
@@ -213,9 +243,9 @@ def main():
     parser.add_argument('--max-papers', '-n', type=int, default=50,
                        help='Maximum number of papers to retrieve')
     parser.add_argument('--start-date',
-                       help='Start date for search (YYYY/MM/DD)')
+                       help='Start date for search (YYYY-MM-DD)')
     parser.add_argument('--end-date',
-                       help='End date for search (YYYY/MM/DD)')
+                       help='End date for search (YYYY-MM-DD)')
     parser.add_argument('--preview', action='store_true',
                        help='Preview results without saving')
     parser.add_argument('--verbose', '-v', action='store_true',
