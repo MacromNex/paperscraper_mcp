@@ -63,7 +63,10 @@ python scripts/arxiv_search.py --input "protein folding" --start-date "2023-01-0
 
 #### 3. bioRxiv Search
 ```bash
-# Search bioRxiv (downloads dumps if needed)
+# Download the selected dump first (full-history downloads can take hours)
+python scripts/biorxiv_search.py --download-dumps --server biorxiv
+
+# Search the local dump
 python scripts/biorxiv_search.py --input "CRISPR gene editing" --server biorxiv --output results/crispr_biorxiv.jsonl
 
 # Use sample keywords

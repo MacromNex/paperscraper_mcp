@@ -29,7 +29,7 @@ from typing import List, Optional, Dict, Any, Union
 DEFAULT_CONFIG = {
     "server": "biorxiv",
     "output_format": "jsonl",
-    "download_dumps_if_missing": True
+    "download_dumps_if_missing": False
 }
 
 # Available servers
@@ -96,7 +96,14 @@ def search_preprints(server: str, keywords: List[List[str]], output_filepath: st
         from paperscraper.load_dumps import QUERY_FN_DICT
 
         if server not in QUERY_FN_DICT:
-            raise ValueError(f"Unsupported server: {server}")
+            result["status"] = "error"
+            result["error_type"] = "no_dump"
+            result["error"] = (
+                f"No dump found for {server}. Run "
+                f"'python scripts/biorxiv_search.py --download-dumps --server {server}' first."
+            )
+            logging.error(result["error"])
+            return result
 
         QUERY_FN_DICT[server](keywords, output_filepath=output_filepath)
 
@@ -264,6 +271,7 @@ def run_biorxiv_search(
             summary = {
                 "status": "error",
                 "error": search_result.get("error", "Unknown error"),
+                "error_type": search_result.get("error_type"),
                 "server": server
             }
 
@@ -322,7 +330,8 @@ def main():
                        help='Output file path (JSONL format)')
     parser.add_argument('--config', '-c',
                        help='Config file (JSON)')
-    parser.add_argument('--download-if-missing', action='store_true', default=True,
+    parser.add_argument('--download-if-missing', action=argparse.BooleanOptionalAction,
+                       default=None,
                        help='Automatically download dumps if missing')
     parser.add_argument('--preview', action='store_true',
                        help='Preview search parameters without executing')
@@ -336,11 +345,11 @@ def main():
 
     # Handle dump downloads only
     if args.download_dumps:
-        logging.info("Downloading dumps for all supported servers...")
-        results = download_server_dumps(SUPPORTED_SERVERS)
+        logging.info(f"Downloading the {args.server} dump...")
+        results = download_server_dumps([args.server])
 
         success_count = sum(1 for status in results.values() if status == "success")
-        logging.info(f"Download complete: {success_count}/{len(SUPPORTED_SERVERS)} successful")
+        logging.info(f"Download complete: {success_count}/{len(results)} successful")
 
         for server, status in results.items():
             if status == "success":
@@ -382,8 +391,8 @@ def main():
 
     # Override config with CLI args
     cli_config = {}
-    if not args.download_if_missing:
-        cli_config['download_dumps_if_missing'] = False
+    if args.download_if_missing is not None:
+        cli_config['download_dumps_if_missing'] = args.download_if_missing
 
     # Merge configs
     final_config = {**(config or {}), **cli_config}

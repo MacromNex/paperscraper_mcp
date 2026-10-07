@@ -10,7 +10,7 @@
 
   "search": {
     "default_server": "biorxiv",
-    "download_dumps_if_missing": true
+    "download_dumps_if_missing": false
   },
 
   "output": {

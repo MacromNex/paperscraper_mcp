@@ -37,7 +37,7 @@ Search bioRxiv, medRxiv, and chemRxiv preprint servers.
 
 ```bash
 # Download all server dumps (required first step)
-python use_case_3_biorxiv_search.py --download-dumps --server all
+python use_case_3_biorxiv_search.py --download-dumps --dump-server all
 
 # Search bioRxiv with sample keywords
 python use_case_3_biorxiv_search.py --server biorxiv --sample
@@ -167,7 +167,8 @@ PLOS ONE
 
 4. **For Preprint Search**, first download dumps:
    ```bash
-   python use_case_3_biorxiv_search.py --download-dumps --server all
+   python use_case_3_biorxiv_search.py --download-dumps --dump-server biorxiv
+   # Repeat for medrxiv/chemrxiv as needed.
    # This takes time: chemRxiv ~30min, medRxiv ~1h, bioRxiv up to 6h
    ```
 

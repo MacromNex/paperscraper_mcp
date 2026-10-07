@@ -174,6 +174,11 @@ python scripts/biorxiv_search.py \
 - `--max-papers, -n`: Maximum papers to retrieve (default: 50)
 - `--output, -o`: Output JSONL file path (optional)
 
+> **Preprint dumps required:** bioRxiv/medRxiv/chemRxiv searches use local dumps.
+> Download the selected server first with `python scripts/biorxiv_search.py
+> --download-dumps --server biorxiv`. Full-history downloads can take from
+> roughly 30 minutes (chemRxiv) to 6 hours (bioRxiv) and require sufficient disk space.
+
 #### Citation Retrieval
 
 ```bash
