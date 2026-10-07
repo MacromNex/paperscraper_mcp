@@ -8,6 +8,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 import sys
+from typing import Optional
 
 # Add paths for imports
 script_dir = Path(__file__).parent.resolve()
@@ -47,7 +48,9 @@ class MCPTestRunner:
             print(f"❌ Server startup failed: {e}")
             return False
 
-    async def test_sync_tool(self, tool_name: str, params: dict) -> bool:
+    async def test_sync_tool(
+        self, tool_name: str, params: dict, expected_error_type: Optional[str] = None
+    ) -> bool:
         """Test a synchronous tool."""
         print(f"🧪 Testing sync tool: {tool_name}")
         try:
@@ -58,20 +61,24 @@ class MCPTestRunner:
 
             duration = end_time - start_time
 
-            # Handle ToolResult object
-            if hasattr(result, 'content'):
-                result_data = result.content
-            else:
-                result_data = result
+            result_data = self.extract_result_data(result)
 
-            # Check if it's a dict and has success status
+            # Check both the MCP envelope and the tool's business summary.
             if isinstance(result_data, dict):
-                success = result_data.get("status") != "error"
-                error_msg = result_data.get("error")
+                summary = result_data.get("summary") or {}
+                business_status = summary.get("status")
+                if expected_error_type:
+                    success = summary.get("error_type") == expected_error_type
+                    error_msg = None if success else summary.get("error")
+                else:
+                    success = (
+                        result_data.get("status") != "error"
+                        and business_status != "error"
+                    )
+                    error_msg = result_data.get("error") or summary.get("error")
             else:
-                # If it's not a dict, consider it successful if no exception was thrown
-                success = True
-                error_msg = None
+                success = False
+                error_msg = f"Unexpected result type: {type(result_data).__name__}"
 
             self.results["tests"][f"sync_tool_{tool_name}"] = {
                 "status": "passed" if success else "failed",
@@ -81,7 +88,10 @@ class MCPTestRunner:
             }
 
             if success:
-                print(f"✅ {tool_name} completed in {duration:.2f}s")
+                if expected_error_type:
+                    print(f"✅ {tool_name} returned expected {expected_error_type}")
+                else:
+                    print(f"✅ {tool_name} completed in {duration:.2f}s")
             else:
                 print(f"❌ {tool_name} failed: {error_msg or 'Unknown error'}")
 
@@ -135,11 +145,11 @@ class MCPTestRunner:
 
             # 2. Check status
             status_checks = 0
-            max_checks = 5  # Don't wait too long in tests
+            max_checks = 45  # Allow external download fallbacks up to ~90 seconds
             job_status = "pending"
 
             while status_checks < max_checks:
-                await asyncio.sleep(1)  # Wait 1 second between checks
+                await asyncio.sleep(2)
                 status_result_raw = await mcp.call_tool("get_job_status", {"job_id": job_id})
                 status_result = self.extract_result_data(status_result_raw)
 
@@ -148,13 +158,17 @@ class MCPTestRunner:
                     break
 
                 if isinstance(status_result, dict):
-                    job_status = status_result.get("job_status", "unknown")
+                    job_status = status_result.get("status", "unknown")
                     print(f"📊 Job status: {job_status}")
 
                     if job_status in ["completed", "failed", "cancelled"]:
                         break
 
                 status_checks += 1
+
+            if job_status in {"pending", "running"}:
+                await mcp.call_tool("cancel_job", {"job_id": job_id})
+                job_status = "cancelled"
 
             # 3. Test additional job management tools
             result_available = False
@@ -177,8 +191,7 @@ class MCPTestRunner:
             end_time = time.time()
             duration = end_time - start_time
 
-            # Consider success if job was submitted and we can track it
-            success = job_id is not None
+            success = job_status == "completed" and result_available
 
             self.results["tests"][f"submit_workflow_{tool_name}"] = {
                 "status": "passed" if success else "failed",
@@ -246,15 +259,15 @@ class MCPTestRunner:
 
         # Test 2: Sync tools with safe parameters
         sync_tests = [
-            ("search_pubmed", {"query": "COVID-19", "max_papers": 3}),
-            ("search_arxiv", {"query": "machine learning", "max_papers": 3}),
-            ("search_biorxiv", {"keywords": "CRISPR", "max_papers": 3}),
-            ("get_citations", {"paper_identifier": "10.1038/nature12373"}),
-            ("lookup_impact_factor", {"journal_name": "Nature"})
+            ("search_pubmed", {"query": "COVID-19", "max_papers": 3}, None),
+            ("search_arxiv", {"query": "machine learning", "max_papers": 3}, None),
+            ("search_biorxiv", {"keywords": "CRISPR", "max_papers": 3}, "no_dump"),
+            ("get_citations", {"paper_identifier": "10.1038/nature12373"}, None),
+            ("lookup_impact_factor", {"journal_name": "Nature"}, None)
         ]
 
-        for tool_name, params in sync_tests:
-            await self.test_sync_tool(tool_name, params)
+        for tool_name, params, expected_error_type in sync_tests:
+            await self.test_sync_tool(tool_name, params, expected_error_type)
 
         # Test 3: Submit workflow (use small test case)
         await self.test_submit_workflow("submit_pdf_batch", {

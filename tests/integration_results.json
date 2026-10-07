@@ -1,5 +1,5 @@
 {
-  "test_date": "2026-06-05T14:52:52.139026",
+  "test_date": "2026-10-07T16:04:12.788216",
   "server_path": "src/server.py",
   "tests": {
     "server_startup": {
@@ -22,40 +22,40 @@
     },
     "sync_tool_search_pubmed": {
       "status": "passed",
-      "duration_seconds": 2.42,
-      "result_type": "<class 'list'>",
+      "duration_seconds": 3.18,
+      "result_type": "<class 'dict'>",
       "error": null
     },
     "sync_tool_search_arxiv": {
       "status": "passed",
-      "duration_seconds": 0.55,
-      "result_type": "<class 'list'>",
+      "duration_seconds": 2.52,
+      "result_type": "<class 'dict'>",
       "error": null
     },
     "sync_tool_search_biorxiv": {
       "status": "passed",
-      "duration_seconds": 0.08,
-      "result_type": "<class 'list'>",
+      "duration_seconds": 0.0,
+      "result_type": "<class 'dict'>",
       "error": null
     },
     "sync_tool_get_citations": {
       "status": "passed",
-      "duration_seconds": 2.98,
-      "result_type": "<class 'list'>",
+      "duration_seconds": 3.27,
+      "result_type": "<class 'dict'>",
       "error": null
     },
     "sync_tool_lookup_impact_factor": {
       "status": "passed",
-      "duration_seconds": 1.79,
-      "result_type": "<class 'list'>",
+      "duration_seconds": 1.63,
+      "result_type": "<class 'dict'>",
       "error": null
     },
     "submit_workflow_submit_pdf_batch": {
-      "status": "passed",
-      "job_id": "6f8a89c1",
-      "final_status": "unknown",
-      "duration_seconds": 5.04,
-      "status_checks": 5,
+      "status": "failed",
+      "job_id": "98a1acb1",
+      "final_status": "failed",
+      "duration_seconds": 46.05,
+      "status_checks": 22,
       "result_available": false,
       "logs_available": true
     },
@@ -69,10 +69,10 @@
   "issues": [],
   "summary": {
     "total_tests": 8,
-    "passed": 8,
-    "failed": 0,
+    "passed": 7,
+    "failed": 1,
     "errors": 0,
-    "pass_rate": "100.0%",
-    "ready_for_production": true
+    "pass_rate": "87.5%",
+    "ready_for_production": false
   }
 }

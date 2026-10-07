@@ -47,7 +47,7 @@ class RealWorldTester:
                 'max_papers': 5
             })
             pubmed_data = self.extract_result_data(pubmed_result)
-            print(f"   Found {len(pubmed_data.get('papers', []))} papers")
+            print(f"   Found {len(pubmed_data.get('result') or [])} papers")
 
             # Step 2: Compare with preprints
             print("📋 Step 2: Searching bioRxiv for preprints...")
@@ -56,11 +56,11 @@ class RealWorldTester:
                 'max_papers': 5
             })
             biorxiv_data = self.extract_result_data(biorxiv_result)
-            print(f"   Found {len(biorxiv_data.get('papers', []))} preprints")
+            print(f"   Found {len(biorxiv_data.get('result') or [])} preprints")
 
             # Step 3: Get citation data for a key paper
-            if pubmed_data.get('papers'):
-                first_paper = pubmed_data['papers'][0]
+            if pubmed_data.get('result'):
+                first_paper = pubmed_data['result'][0]
                 if 'doi' in first_paper:
                     print(f"📊 Step 3: Getting citations for {first_paper['doi']}")
                     citation_result = await mcp.call_tool('get_citations', {
@@ -70,8 +70,8 @@ class RealWorldTester:
                     print(f"   Citation count: {citation_data.get('citation_count', 'N/A')}")
 
             # Step 4: Look up journal impact factors
-            if pubmed_data.get('papers'):
-                first_paper = pubmed_data['papers'][0]
+            if pubmed_data.get('result'):
+                first_paper = pubmed_data['result'][0]
                 journal = first_paper.get('journal', 'New England Journal of Medicine')
                 print(f"📈 Step 4: Looking up impact factor for {journal}")
                 if_result = await mcp.call_tool('lookup_impact_factor', {
@@ -112,14 +112,14 @@ class RealWorldTester:
             })
             arxiv_data = self.extract_result_data(arxiv_result)
 
-            print(f"   PubMed: {len(pubmed_data.get('papers', []))} papers")
-            print(f"   arXiv: {len(arxiv_data.get('papers', []))} papers")
+            print(f"   PubMed: {len(pubmed_data.get('result') or [])} papers")
+            print(f"   arXiv: {len(arxiv_data.get('result') or [])} papers")
 
             # Step 2: Analyze publication venues
             print("📊 Step 2: Analyzing publication venues...")
             all_journals = set()
 
-            for paper in pubmed_data.get('papers', []):
+            for paper in pubmed_data.get('result') or []:
                 if 'journal' in paper:
                     all_journals.add(paper['journal'])
 
@@ -171,7 +171,7 @@ class RealWorldTester:
                 await asyncio.sleep(1)
                 status_result = await mcp.call_tool('get_job_status', {'job_id': job_id})
                 status_data = self.extract_result_data(status_result)
-                job_status = status_data.get('job_status', 'unknown')
+                job_status = status_data.get('status', 'unknown')
                 print(f"   Check {i+1}: {job_status}")
 
                 if job_status in ['completed', 'failed', 'cancelled']:
@@ -256,7 +256,7 @@ class RealWorldTester:
             await asyncio.sleep(2)
             status_result = await mcp.call_tool('get_job_status', {'job_id': job_id})
             status_data = self.extract_result_data(status_result)
-            job_status = status_data.get('job_status', 'unknown')
+            job_status = status_data.get('status', 'unknown')
             print(f"   Job status: {job_status}")
 
             print("✅ Error handling tests completed!")

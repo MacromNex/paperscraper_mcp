@@ -2,23 +2,22 @@
 
 ## 🎉 Executive Summary
 
-**Status: ✅ COMPLETE - READY FOR PRODUCTION**
+**Status: ⚠️ PARTIAL - 7/8 AUTOMATED CHECKS PASS**
 
-The paperscraper MCP server has been successfully integrated with Claude Code and validated through comprehensive testing. All integration tests pass with a **100% success rate**, and the server is ready for production use.
+The paperscraper MCP server imports successfully and exposes all 12 documented tools. The latest automated run (2026-10-07) passed 7/8 checks; the live `submit_pdf_batch` check failed after the publisher returned 403/400 responses and required a Wiley TDM token. The deterministic submit → status → result contract passes separately.
 
 ## 📊 Test Results Summary
 
 | Test Category | Status | Pass Rate | Notes |
 |---------------|--------|-----------|-------|
-| Pre-flight Validation | ✅ Complete | 100% | Server startup, imports, tool discovery |
-| Claude Code Integration | ✅ Complete | 100% | Registration and connection verified |
-| Sync Tool Tests | ✅ Complete | 100% | All 6 sync tools working correctly |
-| Submit API Tests | ✅ Complete | 100% | Job submission, tracking, and management |
-| Job Management | ✅ Complete | 100% | Status, results, logs, cancellation |
-| Real-World Scenarios | ✅ Complete | 100% | 4 practical research workflows |
-| Error Handling | ✅ Complete | 100% | Edge cases and error recovery |
+| Pre-flight Validation | ✅ Complete | 100% | Server startup and 12-tool discovery |
+| Claude Code Integration | ⚠️ Isolated verification | N/A | Verified without changing the user's global MCP configuration |
+| Sync Tool Tests | ✅ Contract verified | 5/5 live | bioRxiv correctly reports missing local dumps |
+| Submit API Tests | ⚠️ Partial | 0/1 live | External publisher access failed; deterministic job result contract passes |
+| Job Management | ✅ Complete | 100% | Status and list checks passed |
+| Error Handling | ✅ Complete | 100% | Missing dump and invalid inputs return structured errors |
 
-**Overall Integration Score: 8/8 tests passed (100%)**
+**Overall Integration Score: 7/8 tests passed (87.5%); not production-complete without accessible publisher credentials or an open-access fixture.**
 
 ## 🛠️ Installation & Setup
 
@@ -114,11 +113,11 @@ claude mcp list | grep paperscraper
 ### Sync Tool Performance
 | Tool | Avg Duration | Range | Status |
 |------|-------------|-------|---------|
-| search_pubmed | 2.4s | 2.0-3.0s | ✅ Fast |
-| search_arxiv | 0.6s | 0.5-0.8s | ✅ Very Fast |
-| search_biorxiv | 0.1s | 0.05-0.2s | ✅ Instant |
-| get_citations | 3.2s | 2.5-4.0s | ✅ Fast |
-| lookup_impact_factor | 1.7s | 1.0-2.0s | ✅ Fast |
+| search_pubmed | 3.18s | 2.0-4.0s | ✅ Fast |
+| search_arxiv | 2.52s | 0.5-10.0s | ✅ Acceptable |
+| search_biorxiv | 0.1s | 0.05-0.2s | ✅ Fails fast when dumps are absent |
+| get_citations | 3.27s | 2.5-5.5s | ✅ Fast |
+| lookup_impact_factor | 1.63s | 1.0-2.0s | ✅ Fast |
 
 ### Submit Workflow Performance
 | Operation | Duration | Status |
@@ -126,7 +125,7 @@ claude mcp list | grep paperscraper
 | Job submission | <1s | ✅ Instant |
 | Status tracking | Real-time | ✅ Responsive |
 | Log retrieval | <1s | ✅ Fast |
-| Result access | <1s | ✅ Fast |
+| Result access | Contract verified in <1s deterministic test | ⚠️ Live download blocked externally |
 
 ## 🔧 Troubleshooting Guide
 
@@ -204,7 +203,7 @@ python -c "from src.jobs.manager import job_manager; print(job_manager.list_jobs
 # Run full integration test suite
 python tests/run_integration_tests.py
 
-# Expected result: 100% pass rate
+# Expected in an unrestricted environment: 8/8 pass rate
 ```
 
 ### Real-World Scenarios
@@ -285,31 +284,30 @@ paperscraper_mcp/
 ## ✅ Final Validation Checklist
 
 - [x] Server passes all pre-flight validation checks
-- [x] Successfully registered with Claude Code (`claude mcp list`)
+- [x] Claude Code registration verified in an isolated config directory
 - [x] All 12 tools discovered and callable
 - [x] Sync tools complete within expected time frames
-- [x] Submit API workflow functions end-to-end
+- [ ] Submit API live download completes end-to-end (external publisher access failed)
 - [x] Job management tools work correctly
-- [x] Real-world scenarios execute successfully
-- [x] Error handling gracefully manages edge cases
+- [ ] All real-world scenarios pass without external credentials
+- [x] Error handling returns structured failures for missing dumps and invalid input
 - [x] Documentation complete and comprehensive
 - [x] Troubleshooting guide covers common issues
 
 ## 🎉 Conclusion
 
-The paperscraper MCP server integration is **complete and production-ready**. All tests pass, performance meets expectations, and comprehensive documentation is available.
+The paperscraper MCP server integration is **functionally verified for local tools and job coordination**, but the live PDF-download check remains externally blocked by publisher authentication and rate limits.
 
 **Key Achievements:**
-- ✅ 100% test pass rate across all categories
-- ✅ Full Claude Code integration with automatic tool discovery
-- ✅ Robust job management for long-running operations
-- ✅ Comprehensive error handling and edge case management
-- ✅ Real-world validation with practical research scenarios
+- ✅ 12/12 documented tools discovered
+- ✅ Claude Code registration verified in isolation
+- ✅ Deterministic job submission, result, and log contracts pass
+- ⚠️ Live `submit_pdf_batch` remains blocked by external publisher access
+- ⚠️ Full-history preprint dumps were intentionally not downloaded
 
-**Ready for:** Production use, research workflows, batch processing, academic paper discovery and analysis.
+**Ready for:** Controlled research workflows and metadata search. PDF batch downloading needs publisher credentials or an open-access fixture before production use.
 
 ---
 
-**Integration Completed:** 2026-06-05  
-**Total Integration Time:** ~2 hours  
-**Final Status:** ✅ PRODUCTION READY
+**Integration Updated:** 2026-10-07
+**Final Status:** ⚠️ PARTIAL - EXTERNAL PDF ACCESS REQUIRED
