@@ -1,7 +1,7 @@
 # MCP Integration Test Results
 
 ## Test Information
-- **Test Date**: 2026-10-07T16:04:12.788216
+- **Test Date**: 2026-10-07T16:22:56.552512
 - **Server Path**: `src/server.py`
 
 ## Summary
@@ -22,11 +22,11 @@
 
 ### sync_tool_search_pubmed
 - **Status**: ✅ Passed
-- **Duration**: 3.18s
+- **Duration**: 3.26s
 
 ### sync_tool_search_arxiv
 - **Status**: ✅ Passed
-- **Duration**: 2.52s
+- **Duration**: 2.99s
 
 ### sync_tool_search_biorxiv
 - **Status**: ✅ Passed
@@ -34,15 +34,15 @@
 
 ### sync_tool_get_citations
 - **Status**: ✅ Passed
-- **Duration**: 3.27s
+- **Duration**: 3.38s
 
 ### sync_tool_lookup_impact_factor
 - **Status**: ✅ Passed
-- **Duration**: 1.63s
+- **Duration**: 1.59s
 
 ### submit_workflow_submit_pdf_batch
 - **Status**: ❌ Failed
-- **Duration**: 46.05s
+- **Duration**: 42.05s
 
 ### job_management
 - **Status**: ✅ Passed
