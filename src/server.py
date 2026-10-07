@@ -21,6 +21,21 @@ from loguru import logger
 # Create MCP server
 mcp = FastMCP("paperscraper")
 
+
+def _tool_response(result: Dict[str, Any]) -> Dict[str, Any]:
+    """Build a top-level MCP response and propagate business errors."""
+    response = {"status": "success", **result}
+    summary = result.get("summary") if isinstance(result, dict) else None
+    summary = summary if isinstance(summary, dict) else {}
+    if response.get("status") == "error" or summary.get("status") == "error":
+        response["status"] = "error"
+        response["error"] = (
+            summary.get("error")
+            or (result.get("error") if isinstance(result, dict) else None)
+            or "Tool execution failed"
+        )
+    return response
+
 # ==============================================================================
 # Job Management Tools (for async operations)
 # ==============================================================================
@@ -130,7 +145,7 @@ def search_pubmed(
                 'end_date': end_date
             }
         )
-        return {"status": "success", **result}
+        return _tool_response(result)
     except FileNotFoundError as e:
         return {"status": "error", "error": f"File not found: {e}"}
     except ValueError as e:
@@ -171,7 +186,7 @@ def search_arxiv(
                 'category': category
             }
         )
-        return {"status": "success", **result}
+        return _tool_response(result)
     except FileNotFoundError as e:
         return {"status": "error", "error": f"File not found: {e}"}
     except ValueError as e:
@@ -212,7 +227,7 @@ def search_biorxiv(
                 'max_papers': max_papers
             }
         )
-        return {"status": "success", **result}
+        return _tool_response(result)
     except FileNotFoundError as e:
         return {"status": "error", "error": f"File not found: {e}"}
     except ValueError as e:
@@ -245,7 +260,7 @@ def get_citations(
             input_data=paper_identifier,
             output_file=output_file
         )
-        return {"status": "success", **result}
+        return _tool_response(result)
     except FileNotFoundError as e:
         return {"status": "error", "error": f"File not found: {e}"}
     except ValueError as e:
@@ -283,7 +298,7 @@ def lookup_impact_factor(
                 'threshold': threshold
             }
         )
-        return {"status": "success", **result}
+        return _tool_response(result)
     except FileNotFoundError as e:
         return {"status": "error", "error": f"File not found: {e}"}
     except ValueError as e:
@@ -322,7 +337,7 @@ def download_single_pdf(
                 'api_keys': api_keys_file
             }
         )
-        return {"status": "success", **result}
+        return _tool_response(result)
     except FileNotFoundError as e:
         return {"status": "error", "error": f"File not found: {e}"}
     except ValueError as e:
