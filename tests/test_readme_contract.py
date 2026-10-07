@@ -19,3 +19,7 @@ def test_readme_uses_working_claude_code_install_command():
 def test_readme_points_to_the_real_upstream_repository():
     assert "https://github.com/jannisborn/paperscraper" in README
     assert "github.com/blackadad/paperscraper" not in README
+
+
+def test_readme_does_not_require_the_historical_environment_report():
+    assert "strictly follow the information in `reports/step3_environment.md`" not in README

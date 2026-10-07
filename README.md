@@ -59,7 +59,7 @@ The paperscraper MCP enables researchers, students, and academics to search, ret
 - Network access for database queries and API calls
 
 ### Create Environment
-Please strictly follow the information in `reports/step3_environment.md` to obtain the procedure to setup the environment. An example workflow is shown below.
+Use `quick_setup.sh` or the manual workflow below. `requirements.txt` is the source of truth for the verified environment; `reports/step3_environment.md` is a historical snapshot.
 
 ```bash
 # Navigate to the MCP directory
