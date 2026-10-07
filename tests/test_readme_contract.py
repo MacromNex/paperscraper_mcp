@@ -28,3 +28,8 @@ def test_readme_does_not_require_the_historical_environment_report():
 def test_readme_uses_valid_fastmcp_dev_command():
     assert "fastmcp dev inspector src/server.py" in README
     assert "fastmcp dev src/server.py" not in README
+
+
+def test_readme_pubmed_config_example_uses_date_field():
+    assert '"pubdate"' not in README
+    assert '"date"' in README

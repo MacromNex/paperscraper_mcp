@@ -536,7 +536,7 @@ The `configs/` directory contains configuration templates:
   "_description": "Configuration for PubMed literature search",
   "search": {
     "max_papers": 50,
-    "fields": ["title", "abstract", "authors", "journal", "doi", "pubdate"]
+    "fields": ["title", "abstract", "authors", "journal", "doi", "date"]
   },
   "output": {
     "format": "jsonl",
