@@ -25,6 +25,7 @@ from typing import Dict, List, Optional, Any, Union
 
 # Essential paperscraper imports (required for functionality)
 from paperscraper.impact import Impactor
+from lib.config import normalize_script_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -174,7 +175,7 @@ def run_impact_factor_lookup(
         >>> print(result['summary']['total_matches'])
     """
     # Setup
-    config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    config = {**DEFAULT_CONFIG, **normalize_script_config(config), **kwargs}
 
     try:
         if isinstance(input_data, str):

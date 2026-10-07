@@ -26,6 +26,7 @@ from typing import Dict, List, Optional, Any, Union
 
 # Essential paperscraper imports (required for functionality)
 from paperscraper.pdf import save_pdf, load_api_keys
+from lib.config import normalize_script_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -185,7 +186,7 @@ def run_pdf_download(
         >>> print(result['summary']['status'])
     """
     # Setup
-    config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    config = {**DEFAULT_CONFIG, **normalize_script_config(config), **kwargs}
 
     try:
         if isinstance(input_data, str):

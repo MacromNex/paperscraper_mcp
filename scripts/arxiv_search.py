@@ -29,6 +29,7 @@ import arxiv
 from paperscraper.arxiv import get_and_dump_arxiv_papers, get_arxiv_papers_api
 from paperscraper.arxiv.utils import get_query_from_keywords
 from paperscraper.utils import dump_papers
+from lib.config import normalize_script_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -126,7 +127,7 @@ def run_arxiv_search(
         >>> print(result['summary']['total_papers'])
     """
     # Setup
-    config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    config = {**DEFAULT_CONFIG, **normalize_script_config(config), **kwargs}
 
     # Convert string query to keyword format expected by paperscraper
     keywords = [[query]] if isinstance(query, str) else query

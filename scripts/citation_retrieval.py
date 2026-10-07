@@ -26,6 +26,7 @@ from typing import Dict, List, Optional, Any, Union
 
 # Essential paperscraper imports (required for functionality)
 from paperscraper.citations import get_citations_by_doi, get_citations_from_title
+from lib.config import normalize_script_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -152,7 +153,7 @@ def run_citation_retrieval(
         >>> print(result['summary']['total_citations'])
     """
     # Setup
-    config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    config = {**DEFAULT_CONFIG, **normalize_script_config(config), **kwargs}
 
     try:
         if isinstance(input_data, str):

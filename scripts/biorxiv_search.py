@@ -23,6 +23,8 @@ import sys
 from pathlib import Path
 from typing import List, Optional, Dict, Any, Union
 
+from lib.config import normalize_script_config
+
 # ==============================================================================
 # Configuration (extracted from use case)
 # ==============================================================================
@@ -231,7 +233,7 @@ def run_biorxiv_search(
         >>> print(result['summary']['total_papers'])
     """
     # Setup
-    config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    config = {**DEFAULT_CONFIG, **normalize_script_config(config), **kwargs}
     server = server or config.get('server', 'biorxiv')
 
     # Validate server

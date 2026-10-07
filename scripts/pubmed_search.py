@@ -26,6 +26,7 @@ from typing import List, Optional, Dict, Any, Union
 
 # Essential paperscraper imports (required for functionality)
 from paperscraper.pubmed import get_and_dump_pubmed_papers, get_pubmed_papers
+from lib.config import normalize_script_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -129,7 +130,7 @@ def run_pubmed_search(
         >>> print(result['summary']['total_papers'])
     """
     # Setup
-    config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    config = {**DEFAULT_CONFIG, **normalize_script_config(config), **kwargs}
 
     # Convert string query to keyword format expected by paperscraper
     if isinstance(query, str):

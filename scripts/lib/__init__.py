@@ -9,3 +9,4 @@ __version__ = "1.0.0"
 
 from .io import *
 from .utils import *
+from .config import normalize_script_config
