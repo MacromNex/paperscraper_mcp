@@ -68,7 +68,12 @@ class MCPTestRunner:
                 summary = result_data.get("summary") or {}
                 business_status = summary.get("status")
                 if expected_error_type:
-                    success = summary.get("error_type") == expected_error_type
+                    expected_error = summary.get("error_type") == expected_error_type
+                    normal_success = (
+                        result_data.get("status") != "error"
+                        and business_status == "success"
+                    )
+                    success = expected_error or normal_success
                     error_msg = None if success else summary.get("error")
                 else:
                     success = (

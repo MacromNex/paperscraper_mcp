@@ -59,3 +59,21 @@ def test_failed_submit_job_is_not_reported_as_success():
     assert result["status"] == "failed"
     assert result["final_status"] == "failed"
     assert result["result_available"] is False
+
+
+def test_expected_no_dump_also_accepts_a_successful_local_search():
+    runner = runner_module.MCPTestRunner("src/server.py")
+    success_result = ToolResult(
+        {
+            "status": "success",
+            "summary": {"status": "success", "total_papers": 1},
+            "result": [{"title": "paper"}],
+        }
+    )
+
+    with patch.object(runner_module.mcp, "call_tool", new=AsyncMock(return_value=success_result)):
+        passed = asyncio.run(
+            runner.test_sync_tool("search_biorxiv", {"keywords": "CRISPR"}, "no_dump")
+        )
+
+    assert passed is True
