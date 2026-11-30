@@ -1,0 +1,21 @@
+{
+  "mcp_name": "paperscraper_mcp",
+  "image": "paperscraper_mcp:latest",
+  "image_size": "1.96GB",
+  "gpu": false,
+  "docker_args": [],
+  "docker_volumes": [],
+  "weights_baked": [],
+  "smoke_test": {"initialize": "pass", "tools_list": 12,
+                 "sync_call": {"tool": "search_pubmed", "result": "pass",
+                               "evidence": "{\"status\": \"success\", \"result\": [{\"title\": \"CPRISP: an interpretable deep learning framework predicting circRNA-RBP interactions and guiding therapeutic discovery in neurodegeneration.\", ...}]} (search_arxiv also pass: 'Towards de novo RNA 3D structure prediction')"},
+                 "async_job": {"tool": "submit_pdf_batch", "result": "fail",
+                               "note": "tool bug: job exits 2 'unrecognized arguments: --output_path' (see known_issues); it is the only submit tool"}},
+  "known_issues": [
+    "src/server.py submit_pdf_batch passes args 'output_path' and a comma-joined DOI string as 'input' to scripts/pdf_download.py, whose argparse (line 289-306) has no --output_path (and --input expects a file): every job fails with 'pdf_download.py: error: unrecognized arguments: --output_path ...' (exit 2), also outside Docker.",
+    "Importing paperscraper logs 'WARNING:paperscraper.load_dumps: No dump found for biorxiv/chemrxiv/medrxiv' to stdout inside the server process; MCP clients skip these lines.",
+    "search_biorxiv needs the bioRxiv/medRxiv dumps, which paperscraper downloads into its package dir (made writable in the image) on first use; this is a very large, slow download and is lost when the --rm container exits.",
+    "scripts/arxiv_search.py writes temp_arxiv_results.jsonl into the cwd; /app is made world-writable in the image for this."
+  ],
+  "status": "success"
+}
